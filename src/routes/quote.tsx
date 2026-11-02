@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { data, formatUSD, getHospital, getPackage, getTreatment, meta, packagesForTreatment } from "@/data";
 import { quoteRequestSchema } from "@/data/schema";
 
-type Search = { treatment?: string; package?: string };
+type Search = { treatment?: string | undefined; package?: string | undefined };
 
 export const Route = createFileRoute("/quote")({
   validateSearch: (s: Record<string, unknown>): Search => ({
-    treatment: typeof s.treatment === "string" ? s.treatment : undefined,
-    package: typeof s.package === "string" ? s.package : undefined,
+    treatment: typeof s["treatment"] === "string" ? s["treatment"] : undefined,
+    package: typeof s["package"] === "string" ? s["package"] : undefined,
   }),
   head: () => ({
     meta: [

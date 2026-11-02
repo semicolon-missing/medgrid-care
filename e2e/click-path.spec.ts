@@ -6,6 +6,8 @@ test("demo click path runs without errors", async ({ page }) => {
   page.on("pageerror", (e) => errors.push(e.message));
 
   await page.goto("/");
+  await expect(page.getByTestId("home-search")).toBeVisible();
+  await page.goto("/treatments");
   await page.getByTestId("search-input").first().fill("knee");
   await page.getByTestId("search-submit").first().click();
   await expect(page.getByTestId("treatment-result").first()).toBeVisible();

@@ -5,11 +5,11 @@ import { BedsAvailable, VerifiedBadge } from "@/components/medgrid/labels";
 import { Card, Chips, PageShell, PageTitle, fieldClass } from "@/components/medgrid/ui";
 import { data } from "@/data";
 
-type Search = { city?: string };
+type Search = { city?: string | undefined };
 
 export const Route = createFileRoute("/hospitals/")({
   validateSearch: (s: Record<string, unknown>): Search => ({
-    city: typeof s.city === "string" && s.city ? s.city : undefined,
+    city: typeof s["city"] === "string" && s["city"] ? s["city"] : undefined,
   }),
   head: () => ({
     meta: [
