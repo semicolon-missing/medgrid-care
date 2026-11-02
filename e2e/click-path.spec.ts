@@ -11,7 +11,7 @@ test("demo click path runs without errors", async ({ page }) => {
   await page.getByTestId("search-input").first().fill("knee");
   await page.getByTestId("search-submit").first().click();
   await expect(page.getByTestId("treatment-result").first()).toBeVisible();
-  await page.getByTestId("treatment-result").first().getByRole("link").first().click();
+  await page.getByTestId("treatment-result").first().click();
   await expect(page.getByTestId("treatment-title")).toBeVisible();
   await expect(page.getByTestId("assumption-label").first()).toBeVisible();
 
