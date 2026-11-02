@@ -11,6 +11,7 @@ export const Route = createFileRoute("/treatments/")({
   validateSearch: (s: Record<string, unknown>): { q?: string | undefined } => {
     const q = s["q"];
     return { q: typeof q === "string" && q.trim() ? q : undefined };
+  },
   head: () => ({
     meta: [
       { title: "Treatments | MedGrid" },
