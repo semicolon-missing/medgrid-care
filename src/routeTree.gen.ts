@@ -14,7 +14,9 @@ import { Route as CompareRouteImport } from './routes/compare'
 import { Route as QuoteRouteImport } from './routes/quote'
 import { Route as SosRouteImport } from './routes/sos'
 import { Route as TravelRouteImport } from './routes/travel'
+import { Route as DoctorsDoctorIdRouteImport } from './routes/doctors.$doctorId'
 import { Route as HospitalsIndexRouteImport } from './routes/hospitals.index'
+import { Route as HospitalsHospitalIdRouteImport } from './routes/hospitals.$hospitalId'
 import { Route as TreatmentsIndexRouteImport } from './routes/treatments.index'
 import { Route as TreatmentsTreatmentIdRouteImport } from './routes/treatments.$treatmentId'
 
@@ -43,9 +45,19 @@ const TravelRoute = TravelRouteImport.update({
   path: '/travel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DoctorsDoctorIdRoute = DoctorsDoctorIdRouteImport.update({
+  id: '/doctors/$doctorId',
+  path: '/doctors/$doctorId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HospitalsIndexRoute = HospitalsIndexRouteImport.update({
   id: '/hospitals/',
   path: '/hospitals/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HospitalsHospitalIdRoute = HospitalsHospitalIdRouteImport.update({
+  id: '/hospitals/$hospitalId',
+  path: '/hospitals/$hospitalId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TreatmentsIndexRoute = TreatmentsIndexRouteImport.update({
@@ -65,6 +77,8 @@ export interface FileRoutesByFullPath {
   '/quote': typeof QuoteRoute
   '/sos': typeof SosRoute
   '/travel': typeof TravelRoute
+  '/doctors/$doctorId': typeof DoctorsDoctorIdRoute
+  '/hospitals/$hospitalId': typeof HospitalsHospitalIdRoute
   '/treatments/$treatmentId': typeof TreatmentsTreatmentIdRoute
   '/hospitals/': typeof HospitalsIndexRoute
   '/treatments/': typeof TreatmentsIndexRoute
@@ -75,6 +89,8 @@ export interface FileRoutesByTo {
   '/quote': typeof QuoteRoute
   '/sos': typeof SosRoute
   '/travel': typeof TravelRoute
+  '/doctors/$doctorId': typeof DoctorsDoctorIdRoute
+  '/hospitals/$hospitalId': typeof HospitalsHospitalIdRoute
   '/treatments/$treatmentId': typeof TreatmentsTreatmentIdRoute
   '/hospitals': typeof HospitalsIndexRoute
   '/treatments': typeof TreatmentsIndexRoute
@@ -86,6 +102,8 @@ export interface FileRoutesById {
   '/quote': typeof QuoteRoute
   '/sos': typeof SosRoute
   '/travel': typeof TravelRoute
+  '/doctors/$doctorId': typeof DoctorsDoctorIdRoute
+  '/hospitals/$hospitalId': typeof HospitalsHospitalIdRoute
   '/treatments/$treatmentId': typeof TreatmentsTreatmentIdRoute
   '/hospitals/': typeof HospitalsIndexRoute
   '/treatments/': typeof TreatmentsIndexRoute
@@ -98,6 +116,8 @@ export interface FileRouteTypes {
     | '/quote'
     | '/sos'
     | '/travel'
+    | '/doctors/$doctorId'
+    | '/hospitals/$hospitalId'
     | '/treatments/$treatmentId'
     | '/hospitals/'
     | '/treatments/'
@@ -108,6 +128,8 @@ export interface FileRouteTypes {
     | '/quote'
     | '/sos'
     | '/travel'
+    | '/doctors/$doctorId'
+    | '/hospitals/$hospitalId'
     | '/treatments/$treatmentId'
     | '/hospitals'
     | '/treatments'
@@ -118,6 +140,8 @@ export interface FileRouteTypes {
     | '/quote'
     | '/sos'
     | '/travel'
+    | '/doctors/$doctorId'
+    | '/hospitals/$hospitalId'
     | '/treatments/$treatmentId'
     | '/hospitals/'
     | '/treatments/'
@@ -129,6 +153,8 @@ export interface RootRouteChildren {
   QuoteRoute: typeof QuoteRoute
   SosRoute: typeof SosRoute
   TravelRoute: typeof TravelRoute
+  DoctorsDoctorIdRoute: typeof DoctorsDoctorIdRoute
+  HospitalsHospitalIdRoute: typeof HospitalsHospitalIdRoute
   TreatmentsTreatmentIdRoute: typeof TreatmentsTreatmentIdRoute
   HospitalsIndexRoute: typeof HospitalsIndexRoute
   TreatmentsIndexRoute: typeof TreatmentsIndexRoute
@@ -171,11 +197,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TravelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/doctors/$doctorId': {
+      id: '/doctors/$doctorId'
+      path: '/doctors/$doctorId'
+      fullPath: '/doctors/$doctorId'
+      preLoaderRoute: typeof DoctorsDoctorIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hospitals/': {
       id: '/hospitals/'
       path: '/hospitals'
       fullPath: '/hospitals/'
       preLoaderRoute: typeof HospitalsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hospitals/$hospitalId': {
+      id: '/hospitals/$hospitalId'
+      path: '/hospitals/$hospitalId'
+      fullPath: '/hospitals/$hospitalId'
+      preLoaderRoute: typeof HospitalsHospitalIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/treatments/': {
@@ -201,6 +241,8 @@ const rootRouteChildren: RootRouteChildren = {
   QuoteRoute: QuoteRoute,
   SosRoute: SosRoute,
   TravelRoute: TravelRoute,
+  DoctorsDoctorIdRoute: DoctorsDoctorIdRoute,
+  HospitalsHospitalIdRoute: HospitalsHospitalIdRoute,
   TreatmentsTreatmentIdRoute: TreatmentsTreatmentIdRoute,
   HospitalsIndexRoute: HospitalsIndexRoute,
   TreatmentsIndexRoute: TreatmentsIndexRoute,
