@@ -1,0 +1,185 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * MedGrid design system — "verified paper".
+ * Warm sand paper, deep jade ink, saffron accent, signal red reserved for SOS.
+ * Three honesty tokens: simulated (amber), assumption (indigo-blue ink), evidence (sage).
+ */
+
+@theme inline {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+
+  --color-sos: var(--sos);
+  --color-sos-foreground: var(--sos-foreground);
+  --color-sos-soft: var(--sos-soft);
+  --color-simulated: var(--simulated);
+  --color-simulated-foreground: var(--simulated-foreground);
+  --color-assumption: var(--assumption);
+  --color-assumption-foreground: var(--assumption-foreground);
+  --color-evidence: var(--evidence);
+  --color-evidence-foreground: var(--evidence-foreground);
+  --color-verified: var(--verified);
+  --color-verified-foreground: var(--verified-foreground);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-map: var(--map);
+  --color-map-street: var(--map-street);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.975 0.012 85);
+  --foreground: oklch(0.24 0.035 180);
+  --card: oklch(0.995 0.005 85);
+  --card-foreground: oklch(0.24 0.035 180);
+  --popover: oklch(0.995 0.005 85);
+  --popover-foreground: oklch(0.24 0.035 180);
+  --primary: oklch(0.42 0.075 172);
+  --primary-foreground: oklch(0.985 0.01 85);
+  --secondary: oklch(0.935 0.022 160);
+  --secondary-foreground: oklch(0.3 0.05 172);
+  --muted: oklch(0.94 0.014 85);
+  --muted-foreground: oklch(0.47 0.025 180);
+  --accent: oklch(0.82 0.13 72);
+  --accent-foreground: oklch(0.28 0.05 60);
+  --destructive: oklch(0.56 0.21 27);
+  --destructive-foreground: oklch(0.985 0.01 85);
+  --border: oklch(0.88 0.02 85);
+  --input: oklch(0.86 0.02 85);
+  --ring: oklch(0.55 0.08 172);
+
+  --sos: oklch(0.56 0.22 27);
+  --sos-foreground: oklch(0.99 0.005 85);
+  --sos-soft: oklch(0.95 0.03 27);
+  --simulated: oklch(0.93 0.07 88);
+  --simulated-foreground: oklch(0.38 0.08 65);
+  --assumption: oklch(0.93 0.035 250);
+  --assumption-foreground: oklch(0.36 0.1 255);
+  --evidence: oklch(0.93 0.03 140);
+  --evidence-foreground: oklch(0.35 0.06 145);
+  --verified: oklch(0.92 0.05 165);
+  --verified-foreground: oklch(0.33 0.07 168);
+  --ink: oklch(0.24 0.035 180);
+  --ink-foreground: oklch(0.97 0.012 85);
+  --map: oklch(0.95 0.02 140);
+  --map-street: oklch(0.99 0.004 85);
+
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.975 0.012 85);
+  --sidebar-foreground: oklch(0.24 0.035 180);
+  --sidebar-primary: oklch(0.42 0.075 172);
+  --sidebar-primary-foreground: oklch(0.985 0.01 85);
+  --sidebar-accent: oklch(0.935 0.022 160);
+  --sidebar-accent-foreground: oklch(0.3 0.05 172);
+  --sidebar-border: oklch(0.88 0.02 85);
+  --sidebar-ring: oklch(0.55 0.08 172);
+
+  --shadow-card: 0 1px 0 oklch(0.88 0.02 85), 0 8px 24px -12px oklch(0.3 0.05 172 / 0.18);
+  --shadow-sos: 0 6px 20px -6px oklch(0.56 0.22 27 / 0.55);
+  --gradient-hero: linear-gradient(
+    180deg,
+    oklch(0.24 0.035 180 / 0.1) 0%,
+    oklch(0.24 0.035 180 / 0.75) 100%
+  );
+  --pattern-simulated: repeating-linear-gradient(
+    135deg,
+    oklch(0.93 0.07 88) 0 6px,
+    oklch(0.9 0.08 85) 6px 12px
+  );
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    font-family: var(--font-sans);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+}
+
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
+}
+@utility shadow-sos {
+  box-shadow: var(--shadow-sos);
+}
+@utility bg-hero-fade {
+  background-image: var(--gradient-hero);
+}
+@utility bg-simulated-stripes {
+  background-image: var(--pattern-simulated);
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 oklch(0.56 0.22 27 / 0.55);
+  }
+  80%,
+  100% {
+    box-shadow: 0 0 0 14px oklch(0.56 0.22 27 / 0);
+  }
+}

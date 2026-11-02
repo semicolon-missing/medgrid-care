@@ -1,0 +1,526 @@
+{
+  "meta": {
+    "version": "0.1.0-placeholder",
+    "placeholder": true,
+    "owners": {
+      "hospitals": "Person 2",
+      "doctors": "Person 2",
+      "treatments": "Person 2 (allopathy) / Person 5 (AYUSH)",
+      "packages": "Person 2",
+      "ayushPrograms": "Person 5",
+      "ayushPractitioners": "Person 5",
+      "ambulances": "Person 4",
+      "travelHelp": "Person 6"
+    },
+    "emergency": {
+      "number": "112",
+      "label": "India emergency",
+      "ambulanceNumber": "108"
+    },
+    "languages": ["English", "Arabic", "French", "Russian", "Swahili", "Bengali", "Hindi"],
+    "countries": ["Bangladesh", "Iraq", "Kenya", "Nigeria", "Oman", "Uzbekistan", "United Kingdom", "United States", "Other"],
+    "demo": {
+      "ambulanceSeed": 20261104,
+      "patientLocation": { "lat": 28.5355, "lng": 77.141, "label": "Hotel, Vasant Kunj, New Delhi" },
+      "quotePrefill": {
+        "name": "Amina Okafor (demo)",
+        "country": "Nigeria",
+        "language": "English",
+        "treatmentId": "t-knee-replacement",
+        "packageId": "p-knee-h01",
+        "message": "I would like a quote for a knee replacement in early December. Travelling with one family member."
+      },
+      "comparePackageIds": ["p-knee-h01", "p-knee-h02"]
+    }
+  },
+  "hospitals": [
+    {
+      "id": "h01",
+      "name": "Placeholder Meridian Hospital",
+      "city": "New Delhi",
+      "accreditation": "NABH, JCI",
+      "verified": true,
+      "verificationSource": "NABH registry (placeholder entry)",
+      "bedsTotal": 420,
+      "bedsAvailable": 37,
+      "specialties": ["Orthopaedics", "Cardiology", "Emergency medicine", "Neurology"],
+      "languages": ["English", "Hindi", "Arabic", "Russian"],
+      "erAvailable": true,
+      "lat": 28.5275,
+      "lng": 77.2117
+    },
+    {
+      "id": "h02",
+      "name": "Placeholder Aravalli Medical Centre",
+      "city": "Gurugram",
+      "accreditation": "NABH",
+      "verified": true,
+      "verificationSource": "NABH registry (placeholder entry)",
+      "bedsTotal": 310,
+      "bedsAvailable": 22,
+      "specialties": ["Orthopaedics", "Emergency medicine", "General surgery"],
+      "languages": ["English", "Hindi", "French", "Arabic"],
+      "erAvailable": true,
+      "lat": 28.4595,
+      "lng": 77.0266
+    },
+    {
+      "id": "h03",
+      "name": "Placeholder Yamuna Heart Institute",
+      "city": "Noida",
+      "accreditation": "NABH",
+      "verified": true,
+      "verificationSource": "NABH registry (placeholder entry)",
+      "bedsTotal": 260,
+      "bedsAvailable": 9,
+      "specialties": ["Cardiology", "Cardiac surgery", "Emergency medicine"],
+      "languages": ["English", "Hindi", "Russian"],
+      "erAvailable": true,
+      "lat": 28.5708,
+      "lng": 77.326
+    },
+    {
+      "id": "h04",
+      "name": "Placeholder Dwarka Eye & General Hospital",
+      "city": "New Delhi",
+      "accreditation": "NABH",
+      "verified": true,
+      "verificationSource": "NABH registry (placeholder entry)",
+      "bedsTotal": 180,
+      "bedsAvailable": 14,
+      "specialties": ["Ophthalmology", "General medicine", "Emergency medicine", "Neurology"],
+      "languages": ["English", "Hindi", "Bengali"],
+      "erAvailable": true,
+      "lat": 28.5921,
+      "lng": 77.046
+    },
+    {
+      "id": "h05",
+      "name": "Placeholder Harbour Orthopaedic Hospital",
+      "city": "Mumbai",
+      "accreditation": "NABH, JCI",
+      "verified": true,
+      "verificationSource": "JCI directory (placeholder entry)",
+      "bedsTotal": 350,
+      "bedsAvailable": 28,
+      "specialties": ["Orthopaedics", "Sports medicine", "Emergency medicine"],
+      "languages": ["English", "Hindi", "Arabic", "Swahili"],
+      "erAvailable": true,
+      "lat": 19.076,
+      "lng": 72.8777
+    },
+    {
+      "id": "h06",
+      "name": "Placeholder Coromandel Cardiac Centre",
+      "city": "Chennai",
+      "accreditation": "NABH, JCI",
+      "verified": true,
+      "verificationSource": "JCI directory (placeholder entry)",
+      "bedsTotal": 290,
+      "bedsAvailable": 17,
+      "specialties": ["Cardiology", "Cardiac surgery", "Emergency medicine"],
+      "languages": ["English", "Arabic", "Bengali", "Swahili"],
+      "erAvailable": true,
+      "lat": 13.0827,
+      "lng": 80.2707
+    },
+    {
+      "id": "h07",
+      "name": "Placeholder Garden City Hospital",
+      "city": "Bengaluru",
+      "accreditation": "NABH",
+      "verified": true,
+      "verificationSource": "NABH registry (placeholder entry)",
+      "bedsTotal": 240,
+      "bedsAvailable": 31,
+      "specialties": ["Oncology", "Orthopaedics", "Emergency medicine"],
+      "languages": ["English", "Hindi", "French"],
+      "erAvailable": true,
+      "lat": 12.9716,
+      "lng": 77.5946
+    },
+    {
+      "id": "h08",
+      "name": "Placeholder Deccan Multispeciality Hospital",
+      "city": "Hyderabad",
+      "accreditation": "NABH",
+      "verified": false,
+      "verificationSource": "Verification pending (placeholder)",
+      "bedsTotal": 200,
+      "bedsAvailable": 12,
+      "specialties": ["Gastroenterology", "General surgery"],
+      "languages": ["English", "Hindi", "Arabic"],
+      "erAvailable": false,
+      "lat": 17.385,
+      "lng": 78.4867
+    },
+    {
+      "id": "h09",
+      "name": "Placeholder Malabar Coast Hospital",
+      "city": "Kochi",
+      "accreditation": "NABH",
+      "verified": true,
+      "verificationSource": "NABH registry (placeholder entry)",
+      "bedsTotal": 160,
+      "bedsAvailable": 19,
+      "specialties": ["General medicine", "Emergency medicine", "Orthopaedics"],
+      "languages": ["English", "Arabic", "Hindi"],
+      "erAvailable": true,
+      "lat": 9.9312,
+      "lng": 76.2673
+    },
+    {
+      "id": "h10",
+      "name": "Placeholder Hooghly General Hospital",
+      "city": "Kolkata",
+      "accreditation": "NABH",
+      "verified": true,
+      "verificationSource": "NABH registry (placeholder entry)",
+      "bedsTotal": 220,
+      "bedsAvailable": 25,
+      "specialties": ["Nephrology", "General medicine", "Emergency medicine"],
+      "languages": ["English", "Bengali", "Hindi"],
+      "erAvailable": true,
+      "lat": 22.5726,
+      "lng": 88.3639
+    }
+  ],
+  "doctors": [
+    {
+      "id": "d01",
+      "name": "Dr. Placeholder A. Mehra",
+      "specialty": "Orthopaedic surgery (joint replacement)",
+      "hospitalId": "h01",
+      "languages": ["English", "Hindi"],
+      "experienceYears": 18,
+      "verified": true,
+      "registryName": "National Medical Commission register (placeholder entry)"
+    },
+    {
+      "id": "d02",
+      "name": "Dr. Placeholder R. Kapoor",
+      "specialty": "Orthopaedic surgery (knee and hip)",
+      "hospitalId": "h02",
+      "languages": ["English", "Hindi", "French"],
+      "experienceYears": 14,
+      "verified": true,
+      "registryName": "National Medical Commission register (placeholder entry)"
+    },
+    {
+      "id": "d03",
+      "name": "Dr. Placeholder S. Desai",
+      "specialty": "Orthopaedic surgery (hip)",
+      "hospitalId": "h05",
+      "languages": ["English", "Hindi"],
+      "experienceYears": 21,
+      "verified": true,
+      "registryName": "National Medical Commission register (placeholder entry)"
+    },
+    {
+      "id": "d04",
+      "name": "Dr. Placeholder K. Iyer",
+      "specialty": "Cardiac surgery",
+      "hospitalId": "h06",
+      "languages": ["English", "Arabic"],
+      "experienceYears": 16,
+      "verified": true,
+      "registryName": "National Medical Commission register (placeholder entry)"
+    },
+    {
+      "id": "d05",
+      "name": "Dr. Placeholder N. Bose",
+      "specialty": "Ophthalmology (cataract)",
+      "hospitalId": "h04",
+      "languages": ["English", "Bengali", "Hindi"],
+      "experienceYears": 11,
+      "verified": true,
+      "registryName": "National Medical Commission register (placeholder entry)"
+    },
+    {
+      "id": "d06",
+      "name": "Dr. Placeholder F. Siddiqui",
+      "specialty": "Emergency medicine",
+      "hospitalId": "h03",
+      "languages": ["English", "Hindi", "Russian"],
+      "experienceYears": 9,
+      "verified": true,
+      "registryName": "National Medical Commission register (placeholder entry)"
+    }
+  ],
+  "treatments": [
+    {
+      "id": "t-knee-replacement",
+      "name": "Total knee replacement",
+      "system": "allopathy",
+      "description": "Surgery that replaces a worn knee joint with an artificial implant, followed by in-hospital physiotherapy.",
+      "typicalDays": 10,
+      "keywords": ["knee", "knee replacement", "TKR", "arthroplasty", "joint replacement", "orthopaedics"]
+    },
+    {
+      "id": "t-hip-replacement",
+      "name": "Total hip replacement",
+      "system": "allopathy",
+      "description": "Surgery that replaces a damaged hip joint with an artificial implant, followed by supervised rehabilitation.",
+      "typicalDays": 12,
+      "keywords": ["hip", "THR", "arthroplasty", "joint replacement", "orthopaedics"]
+    },
+    {
+      "id": "t-cabg",
+      "name": "Coronary artery bypass graft (CABG)",
+      "system": "allopathy",
+      "description": "Open-heart surgery that creates a new route for blood flow around a blocked heart artery.",
+      "typicalDays": 14,
+      "keywords": ["heart", "bypass", "cardiac", "CABG", "cardiology"]
+    },
+    {
+      "id": "t-cataract",
+      "name": "Cataract surgery",
+      "system": "allopathy",
+      "description": "Day surgery that replaces a clouded eye lens with an artificial lens.",
+      "typicalDays": 4,
+      "keywords": ["eye", "lens", "cataract", "ophthalmology", "phaco"]
+    },
+    {
+      "id": "t-panchakarma",
+      "name": "Panchakarma",
+      "system": "ayurveda",
+      "description": "A traditional Ayurvedic practice: a supervised multi-day sequence of consultation, oil therapies and cleansing procedures.",
+      "typicalDays": 14,
+      "keywords": ["panchakarma", "ayurveda", "kerala", "wellness"]
+    },
+    {
+      "id": "t-rasayana",
+      "name": "Rasayana wellness stay",
+      "system": "ayurveda",
+      "description": "A traditional Ayurvedic practice focused on daily routine, diet guidance and gentle therapies during a residential stay.",
+      "typicalDays": 7,
+      "keywords": ["rasayana", "ayurveda", "wellness", "retreat"]
+    },
+    {
+      "id": "t-homeopathy-consult",
+      "name": "Classical homeopathy consultation",
+      "system": "homeopathy",
+      "description": "A traditional practice: an in-depth consultation with a registered homeopath and a structured follow-up schedule.",
+      "typicalDays": 7,
+      "keywords": ["homeopathy", "homoeopathy", "consultation", "follow-up"]
+    }
+  ],
+  "packages": [
+    {
+      "id": "p-knee-h01",
+      "treatmentId": "t-knee-replacement",
+      "hospitalId": "h01",
+      "priceUSD": 5200,
+      "isAssumption": true,
+      "inclusions": ["Surgeon and anaesthesia fees", "Standard implant", "5 nights in a private room", "In-hospital physiotherapy", "Airport pickup"],
+      "exclusions": ["Premium implant upgrade", "Treatment of complications", "Flights and visa fees", "Hotel stay after discharge"],
+      "stayDays": 10
+    },
+    {
+      "id": "p-knee-h02",
+      "treatmentId": "t-knee-replacement",
+      "hospitalId": "h02",
+      "priceUSD": 4750,
+      "isAssumption": true,
+      "inclusions": ["Surgeon and anaesthesia fees", "Standard implant", "4 nights in a twin-share room", "In-hospital physiotherapy", "Interpreter support"],
+      "exclusions": ["Airport transfers", "Treatment of complications", "Flights and visa fees", "Hotel stay after discharge", "Private room upgrade"],
+      "stayDays": 9
+    },
+    {
+      "id": "p-hip-h05",
+      "treatmentId": "t-hip-replacement",
+      "hospitalId": "h05",
+      "priceUSD": 6100,
+      "isAssumption": true,
+      "inclusions": ["Surgeon and anaesthesia fees", "Standard implant", "6 nights in a private room", "Rehabilitation sessions", "Airport pickup"],
+      "exclusions": ["Premium implant upgrade", "Treatment of complications", "Flights and visa fees"],
+      "stayDays": 12
+    },
+    {
+      "id": "p-cabg-h06",
+      "treatmentId": "t-cabg",
+      "hospitalId": "h06",
+      "priceUSD": 7400,
+      "isAssumption": true,
+      "inclusions": ["Surgeon and anaesthesia fees", "3 nights in ICU", "5 nights in a private room", "Cardiac rehabilitation plan", "Interpreter support"],
+      "exclusions": ["Additional ICU days", "Treatment of complications", "Flights and visa fees"],
+      "stayDays": 14
+    },
+    {
+      "id": "p-cataract-h04",
+      "treatmentId": "t-cataract",
+      "hospitalId": "h04",
+      "priceUSD": 1150,
+      "isAssumption": true,
+      "inclusions": ["Surgeon fees", "Standard monofocal lens", "Pre-surgery eye tests", "Two follow-up visits"],
+      "exclusions": ["Premium lens upgrade", "Second eye", "Flights and visa fees", "Hotel stay"],
+      "stayDays": 4
+    }
+  ],
+  "ayushPrograms": [
+    {
+      "id": "a-panchakarma-14",
+      "treatmentId": "t-panchakarma",
+      "name": "Panchakarma, 14-day residential program",
+      "system": "ayurveda",
+      "days": 14,
+      "inclusions": ["Initial consultation with a registered Ayurveda practitioner", "Daily therapy sessions as planned by the practitioner", "Vegetarian meals following Ayurvedic diet guidance", "Shared accommodation at the centre"],
+      "evidenceLabel": "Traditional practice. Limited clinical evidence. Not a replacement for medical care.",
+      "practitionerIds": ["ap01", "ap02"],
+      "safetyNote": "Tell the practitioner about every medicine and health condition you have. Pregnant people and people with heart, kidney or bleeding conditions should consult a medical doctor first."
+    },
+    {
+      "id": "a-panchakarma-21",
+      "treatmentId": "t-panchakarma",
+      "name": "Panchakarma, 21-day residential program",
+      "system": "ayurveda",
+      "days": 21,
+      "inclusions": ["Initial and weekly consultations with a registered Ayurveda practitioner", "Daily therapy sessions as planned by the practitioner", "Yoga and breathing sessions", "Vegetarian meals following Ayurvedic diet guidance", "Private accommodation at the centre"],
+      "evidenceLabel": "Traditional practice. Limited clinical evidence. Not a replacement for medical care.",
+      "practitionerIds": ["ap02", "ap03"],
+      "safetyNote": "Tell the practitioner about every medicine and health condition you have. Keep taking prescribed medicines unless your medical doctor advises otherwise."
+    },
+    {
+      "id": "a-rasayana-7",
+      "treatmentId": "t-rasayana",
+      "name": "Rasayana wellness stay, 7 days",
+      "system": "ayurveda",
+      "days": 7,
+      "inclusions": ["Consultation with a registered Ayurveda practitioner", "Daily gentle oil therapy session", "Diet and daily routine guidance", "Shared accommodation at the centre"],
+      "evidenceLabel": "Traditional practice. Limited clinical evidence. Not a replacement for medical care.",
+      "practitionerIds": ["ap04"],
+      "safetyNote": "Herbal preparations can interact with medicines. Share your full medicine list with the practitioner and your medical doctor."
+    },
+    {
+      "id": "h-homeopathy-7",
+      "treatmentId": "t-homeopathy-consult",
+      "name": "Homeopathy consultation program, 7 days",
+      "system": "homeopathy",
+      "days": 7,
+      "inclusions": ["In-depth first consultation with a registered homeopath", "Two follow-up consultations", "Interpreter support for consultations"],
+      "evidenceLabel": "Traditional practice. Clinical evidence is limited and contested. Not a replacement for medical care.",
+      "practitionerIds": ["hp01"],
+      "safetyNote": "Do not stop or change prescribed medicines. Seek medical care for any new or worsening symptoms."
+    },
+    {
+      "id": "h-homeopathy-14",
+      "treatmentId": "t-homeopathy-consult",
+      "name": "Homeopathy consultation program, 14 days",
+      "system": "homeopathy",
+      "days": 14,
+      "inclusions": ["In-depth first consultation with a registered homeopath", "Weekly follow-up consultations", "Remote follow-up call after you return home", "Interpreter support for consultations"],
+      "evidenceLabel": "Traditional practice. Clinical evidence is limited and contested. Not a replacement for medical care.",
+      "practitionerIds": ["hp01", "hp02"],
+      "safetyNote": "Do not stop or change prescribed medicines. Seek medical care for any new or worsening symptoms."
+    }
+  ],
+  "ayushPractitioners": [
+    {
+      "id": "ap01",
+      "name": "Vaidya Placeholder L. Nair",
+      "system": "ayurveda",
+      "registry": "NCISM",
+      "verified": true,
+      "centre": "Placeholder Kerala Ayurveda Centre, Kochi"
+    },
+    {
+      "id": "ap02",
+      "name": "Vaidya Placeholder M. Menon",
+      "system": "ayurveda",
+      "registry": "NCISM",
+      "verified": true,
+      "centre": "Placeholder Kerala Ayurveda Centre, Kochi"
+    },
+    {
+      "id": "ap03",
+      "name": "Vaidya Placeholder P. Warrier",
+      "system": "ayurveda",
+      "registry": "NCISM",
+      "verified": true,
+      "centre": "Placeholder Backwater Ayurveda Retreat, Alappuzha"
+    },
+    {
+      "id": "ap04",
+      "name": "Vaidya Placeholder T. Joshi",
+      "system": "ayurveda",
+      "registry": "NCISM",
+      "verified": false,
+      "centre": "Placeholder Himalayan Ayurveda Centre, Rishikesh"
+    },
+    {
+      "id": "hp01",
+      "name": "Dr. Placeholder J. Banerjee (BHMS)",
+      "system": "homeopathy",
+      "registry": "NCH",
+      "verified": true,
+      "centre": "Placeholder Homeopathy Clinic, Kolkata"
+    },
+    {
+      "id": "hp02",
+      "name": "Dr. Placeholder V. Rao (BHMS)",
+      "system": "homeopathy",
+      "registry": "NCH",
+      "verified": true,
+      "centre": "Placeholder Homeopathy Clinic, New Delhi"
+    }
+  ],
+  "ambulances": [
+    { "id": "amb01", "hospitalId": "h01", "vehicleId": "DL-AMB-1041", "status": "available", "lat": 28.548, "lng": 77.188, "simulated": true },
+    { "id": "amb02", "hospitalId": "h02", "vehicleId": "HR-AMB-2207", "status": "available", "lat": 28.49, "lng": 77.08, "simulated": true },
+    { "id": "amb03", "hospitalId": "h03", "vehicleId": "UP-AMB-3315", "status": "en_route", "lat": 28.58, "lng": 77.3, "simulated": true },
+    { "id": "amb04", "hospitalId": "h04", "vehicleId": "DL-AMB-4488", "status": "available", "lat": 28.575, "lng": 77.07, "simulated": true },
+    { "id": "amb05", "hospitalId": "h05", "vehicleId": "MH-AMB-5120", "status": "available", "lat": 19.08, "lng": 72.88, "simulated": true }
+  ],
+  "travelHelp": {
+    "disclaimer": "General guidance only. Visa rules change; always confirm on the official Indian visa portal before you travel.",
+    "visa": [
+      {
+        "id": "v-medical",
+        "title": "e-Medical visa",
+        "summary": "For patients travelling to India for medical care at a recognised hospital.",
+        "points": ["Apply online before travel on the official Indian visa portal", "Usually needs a letter from the Indian hospital", "Check the allowed number of entries and length of stay for your nationality"]
+      },
+      {
+        "id": "v-attendant",
+        "title": "e-Medical attendant visa",
+        "summary": "For family members or carers travelling with the patient.",
+        "points": ["Linked to the patient's e-Medical visa", "Check how many attendants are allowed for your case"]
+      },
+      {
+        "id": "v-ayush",
+        "title": "AYUSH visa explainer",
+        "summary": "A visa category for foreign nationals seeking care under Indian traditional systems such as Ayurveda, yoga, unani, siddha, sowa-rigpa and homeopathy.",
+        "points": ["Intended for care at recognised AYUSH centres and hospitals", "Usually needs a letter from the AYUSH centre", "Eligibility, documents and duration vary; confirm on the official portal"],
+        "isAyush": true
+      }
+    ],
+    "stay": [
+      {
+        "id": "s-recovery",
+        "title": "Recovery stay near the hospital",
+        "summary": "Many patients stay a few nights close to the hospital after discharge for follow-up visits.",
+        "points": ["Choose a step-free room near lifts", "Ask the hospital which follow-up dates to plan around", "Keep your discharge summary with you"]
+      },
+      {
+        "id": "s-ayush-centre",
+        "title": "Staying at an AYUSH centre",
+        "summary": "Residential programs often include accommodation at the centre.",
+        "points": ["Confirm whether rooms are shared or private", "Ask about diet rules during the program"]
+      }
+    ],
+    "transfer": [
+      {
+        "id": "tr-airport",
+        "title": "Airport transfer",
+        "summary": "Arrange a pickup from the airport to your hotel or hospital.",
+        "points": ["Share your flight number in advance", "Ask for a wheelchair at the airport if you need one"]
+      },
+      {
+        "id": "tr-hospital",
+        "title": "Hotel to hospital",
+        "summary": "Plan how you will reach the hospital for admission and follow-up visits.",
+        "points": ["Save the hospital's international desk number", "In an emergency, use the SOS button or call the emergency number"]
+      }
+    ]
+  }
+}
