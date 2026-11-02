@@ -19,7 +19,10 @@ test("demo click path runs without errors", async ({ page }) => {
   await expect(page.getByTestId("compare-price").first()).toBeVisible();
   await page.getByTestId("compare-quote").first().click();
   await expect(page).toHaveURL(/\/quote/);
-  await page.getByTestId("quote-prefill").click();
+  await expect(async () => {
+    await page.getByTestId("quote-prefill").click();
+    await expect(page.getByLabel("Your name")).not.toHaveValue("", { timeout: 1000 });
+  }).toPass();
   await page.getByTestId("quote-submit").click();
   await expect(page.getByTestId("quote-success")).toBeVisible();
 
