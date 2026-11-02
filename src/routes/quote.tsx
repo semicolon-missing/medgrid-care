@@ -1,25 +1,197 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { RouteError } from "@/components/medgrid/RouteError";
+import { AssumptionLabel, Price, SimulatedBadge } from "@/components/medgrid/labels";
+import { Card, PageShell, PageTitle, fieldClass } from "@/components/medgrid/ui";
+import { Button } from "@/components/ui/button";
+import { data, formatUSD, getHospital, getPackage, getTreatment, meta, packagesForTreatment } from "@/data";
+import { quoteRequestSchema } from "@/data/schema";
+
+type Search = { treatment?: string | undefined; package?: string | undefined };
 
 export const Route = createFileRoute("/quote")({
+  validateSearch: (s: Record<string, unknown>): Search => ({
+    treatment: typeof s["treatment"] === "string" ? s["treatment"] : undefined,
+    package: typeof s["package"] === "string" ? s["package"] : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Free quote | MedGrid" },
       { name: "description", content: "Request a free quote in your language. Submission is simulated." },
       { property: "og:title", content: "Free quote | MedGrid" },
       { property: "og:description", content: "Request a free quote in your language. Submission is simulated." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   errorComponent: RouteError,
   component: QuotePage,
 });
 
-// Placeholder: full page is built in the next step.
+type Errors = Partial<Record<string, string>>;
+
 function QuotePage() {
+  const search = Route.useSearch();
+  const [form, setForm] = useState({
+    name: "",
+    country: "",
+    language: "",
+    treatmentId: search.treatment && getTreatment(search.treatment) ? search.treatment : "",
+    packageId: search.package && getPackage(search.package) ? search.package : "",
+    message: "",
+  });
+  const [errors, setErrors] = useState<Errors>({});
+  const [ref, setRef] = useState<string | null>(null);
+
+  const set = (k: keyof typeof form, v: string) =>
+    setForm((f) => ({ ...f, [k]: v, ...(k === "treatmentId" ? { packageId: "" } : {}) }));
+
+  const pkgs = form.treatmentId ? packagesForTreatment(form.treatmentId) : [];
+  const pkg = form.packageId ? getPackage(form.packageId) : undefined;
+
+  function prefill() {
+    const p = meta.demo.quotePrefill;
+    setForm({ ...p, packageId: p.packageId ?? "", message: p.message ?? "" });
+    setErrors({});
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const r = quoteRequestSchema.safeParse({
+      ...form,
+      packageId: form.packageId || undefined,
+      message: form.message || undefined,
+      simulated: true,
+    });
+    if (!r.success) {
+      const errs: Errors = {};
+      r.error.issues.forEach((i) => (errs[String(i.path[0])] ??= i.message));
+      setErrors(errs);
+      return;
+    }
+    setErrors({});
+    setRef(`MG-${Math.floor(100000 + Math.random() * 900000)}`);
+  }
+
+  if (ref) {
+    const t = getTreatment(form.treatmentId);
+    return (
+      <PageShell>
+        <Card className="mx-auto max-w-xl text-center" data-testid="quote-success">
+          <CheckCircle2 className="mx-auto size-12 text-primary" aria-hidden />
+          <SimulatedBadge className="mt-3" label="Simulated submission" />
+          <h1 className="mt-3 font-display text-3xl font-semibold">Request received</h1>
+          <p className="mt-2 text-muted-foreground">
+            Reference <strong className="text-foreground">{ref}</strong>. A care coordinator would reply in{" "}
+            {form.language} about {t?.name ?? "your treatment"}
+            {pkg ? ` (${formatUSD(pkg.priceUSD)}, an assumption)` : ""}. Nothing was actually sent.
+          </p>
+          <div className="mt-6 flex justify-center gap-3">
+            <Link to="/treatments" className="text-primary underline">Browse treatments</Link>
+            <button type="button" className="text-primary underline" onClick={() => setRef(null)}>
+              Edit request
+            </button>
+          </div>
+        </Card>
+      </PageShell>
+    );
+  }
+
+  const err = (k: string) =>
+    errors[k] ? <p className="mt-1 text-sm text-destructive" role="alert">{errors[k]}</p> : null;
+
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-3xl font-semibold">Free quote</h1>
-      <p className="mt-2 text-muted-foreground">Request a free quote in your language. Submission is simulated.</p>
-    </main>
+    <PageShell>
+      <PageTitle
+        eyebrow="Free quote"
+        title="Get a quote in your language"
+        intro={<>No payment, no obligation. <SimulatedBadge label="Submission is simulated" /></>}
+      />
+      <div className="grid gap-6 md:grid-cols-[1fr_320px]">
+        <Card>
+          <form onSubmit={submit} noValidate className="grid gap-4" data-testid="quote-form">
+            <div>
+              <label htmlFor="q-name" className="mb-1 block text-sm font-medium">Your name</label>
+              <input id="q-name" className={fieldClass} maxLength={100} value={form.name} onChange={(e) => set("name", e.target.value)} />
+              {err("name")}
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="q-country" className="mb-1 block text-sm font-medium">Country</label>
+                <select id="q-country" className={fieldClass} value={form.country} onChange={(e) => set("country", e.target.value)}>
+                  <option value="">Choose…</option>
+                  {meta.countries.map((c) => <option key={c}>{c}</option>)}
+                </select>
+                {err("country")}
+              </div>
+              <div>
+                <label htmlFor="q-language" className="mb-1 block text-sm font-medium">Reply language</label>
+                <select id="q-language" className={fieldClass} value={form.language} onChange={(e) => set("language", e.target.value)}>
+                  <option value="">Choose…</option>
+                  {meta.languages.map((l) => <option key={l}>{l}</option>)}
+                </select>
+                {err("language")}
+              </div>
+            </div>
+            <div>
+              <label htmlFor="q-treatment" className="mb-1 block text-sm font-medium">Treatment</label>
+              <select id="q-treatment" className={fieldClass} value={form.treatmentId} onChange={(e) => set("treatmentId", e.target.value)}>
+                <option value="">Choose…</option>
+                {data.treatments.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </select>
+              {err("treatmentId")}
+            </div>
+            {pkgs.length > 0 && (
+              <div>
+                <label htmlFor="q-package" className="mb-1 block text-sm font-medium">Package (optional)</label>
+                <select id="q-package" className={fieldClass} value={form.packageId} onChange={(e) => set("packageId", e.target.value)}>
+                  <option value="">No preference</option>
+                  {pkgs.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {getHospital(p.hospitalId)?.name ?? p.hospitalId} · {formatUSD(p.priceUSD)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div>
+              <label htmlFor="q-message" className="mb-1 block text-sm font-medium">Anything we should know? (optional)</label>
+              <textarea
+                id="q-message"
+                rows={4}
+                maxLength={1000}
+                className={`${fieldClass} h-auto py-2`}
+                value={form.message}
+                onChange={(e) => set("message", e.target.value)}
+              />
+              {err("message")}
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button type="submit" data-testid="quote-submit">Send request</Button>
+              <Button type="button" variant="outline" onClick={prefill} data-testid="quote-prefill">
+                Fill demo details
+              </Button>
+            </div>
+          </form>
+        </Card>
+        <aside>
+          <Card>
+            <h2 className="font-display text-lg font-semibold">Your selection</h2>
+            {pkg ? (
+              <div className="mt-3 space-y-2">
+                <p className="text-sm">{getTreatment(pkg.treatmentId)?.name}</p>
+                <p className="text-sm text-muted-foreground">{getHospital(pkg.hospitalId)?.name}</p>
+                <Price usd={pkg.priceUSD} />
+                <AssumptionLabel />
+                <p className="text-sm text-muted-foreground">{pkg.stayDays} days stay</p>
+              </div>
+            ) : (
+              <p className="mt-2 text-sm text-muted-foreground">Pick a treatment and package to see the price here.</p>
+            )}
+          </Card>
+        </aside>
+      </div>
+    </PageShell>
   );
 }
