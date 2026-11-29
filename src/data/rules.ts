@@ -40,14 +40,30 @@ export const BANNED_REVENUE_WORDS = [
 ];
 
 export const EXPECTED_COUNTS = {
-  packages: 5,
-  hospitals: 10,
-  doctors: 6,
-  ayurvedaPrograms: 3,
-  homeopathyPrograms: 2,
-  ayushPractitioners: 6,
+  packages: 11,
+  hospitals: 20,
+  doctors: 10,
+  ayurvedaPrograms: 4,
+  homeopathyPrograms: 3,
+  ayushPractitioners: 12,
   ambulances: 5,
 };
+
+const EXPECTED_REGISTRIES: Record<string, readonly string[]> = {
+  ayurveda: ["NCISM"],
+  homeopathy: ["NCH", "CCRH"],
+  yoga: ["Ministry of AYUSH", "CCRYN"],
+  naturopathy: ["Ministry of AYUSH", "CCRYN"],
+  unani: ["NCISM", "CCRUM"],
+  siddha: ["NCISM", "CCRS"],
+};
+
+function isCompatibleAyushSystem(programSystem: string, practitionerSystem: string): boolean {
+  if (programSystem === practitionerSystem) return true;
+  // Yoga and naturopathy are combined under Yoga & Naturopathy in AYUSH
+  const yogaNaturopathy = new Set(["yoga", "naturopathy"]);
+  return yogaNaturopathy.has(programSystem) && yogaNaturopathy.has(practitionerSystem);
+}
 
 /**
  * Calculates quote-to-bill variance (Equation 3.1 in project report):
@@ -164,14 +180,14 @@ export function validateData(raw: unknown, file = DATA_FILE): DataIssue[] {
     a.practitionerIds.forEach((pid, j) => {
       const p = practitioners.get(pid);
       if (!p) err(`ayushPrograms[${i}].practitionerIds[${j}]`, `Unknown practitioner "${pid}"`, a.id);
-      else if (p.system !== a.system)
+      else if (!isCompatibleAyushSystem(a.system, p.system))
         err(`ayushPrograms[${i}].practitionerIds[${j}]`, `Practitioner "${pid}" is ${p.system}, program is ${a.system}`, a.id);
     });
   });
   d.ayushPractitioners.forEach((p, i) => {
-    const expected = p.system === "ayurveda" ? "NCISM" : "NCH";
-    if (p.registry !== expected)
-      err(`ayushPractitioners[${i}].registry`, `${p.system} practitioners use the ${expected} registry`, p.id);
+    const allowed = EXPECTED_REGISTRIES[p.system] ?? ["NCH"];
+    if (!allowed.includes(p.registry))
+      err(`ayushPractitioners[${i}].registry`, `${p.system} practitioners use ${allowed.join(" or ")}`, p.id);
   });
   d.ambulances.forEach((a, i) => {
     if (!hospitalIds.has(a.hospitalId))
