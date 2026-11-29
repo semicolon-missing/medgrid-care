@@ -31,6 +31,22 @@ else console.log("✔ Dependencies already installed");
 
 run(npx, ["tsx", "scripts/validate-data.ts"], "Validating data (src/data/medgrid.json)");
 
-console.log("\n▶ Starting MedGrid demo. Open the URL below; add ?demo=1 for the recording.\n");
+console.log("\n▶ Starting MedGrid API server + Vite dev server. Open the URL below; add ?demo=1 for the recording.\n");
+const api = spawn(npx, ["tsx", "server/index.ts"], { stdio: "inherit", shell: process.platform === "win32" });
 const dev = spawn(npx, ["vite", "dev"], { stdio: "inherit", shell: process.platform === "win32" });
-dev.on("exit", (code) => process.exit(code ?? 0));
+
+function shutdown(code = 0) {
+  if (!api.killed) api.kill();
+  if (!dev.killed) dev.kill();
+  process.exit(code);
+}
+
+process.on("SIGINT", () => shutdown(0));
+process.on("SIGTERM", () => shutdown(0));
+dev.on("exit", (code) => shutdown(code ?? 0));
+api.on("exit", (code) => {
+  if (code && code !== 0) {
+    console.error(`\n✖ API server exited with code ${code}`);
+    shutdown(code);
+  }
+});

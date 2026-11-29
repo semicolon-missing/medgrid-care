@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { meta } from "@/data";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:3001/api";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -108,6 +108,7 @@ function ProfilePage() {
   function handleLogout() {
     localStorage.removeItem("medgrid_token");
     localStorage.removeItem("medgrid_patient");
+    window.dispatchEvent(new Event("medgrid-auth-change"));
     navigate({ to: "/" });
   }
 

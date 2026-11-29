@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/medgrid/ui";
 import { SimulatedBadge } from "@/components/medgrid/labels";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:3001/api";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 
 type QuoteStatus = "received" | "under_review" | "reviewed" | "quote_ready" | "quoted" | "declined";
 

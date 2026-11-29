@@ -7,6 +7,8 @@ import { Card, PageShell, PageTitle } from "@/components/medgrid/ui";
 import { Button } from "@/components/ui/button";
 import { data, getHospital, getTreatment, meta } from "@/data";
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
+
 export const Route = createFileRoute("/synopsis")({
   head: () => ({
     meta: [
@@ -38,6 +40,8 @@ function SynopsisPage() {
   const [consented, setConsented] = useState(true);
   const [shareTime, setShareTime] = useState<string>("2026-11-29T18:00:00Z");
   const [synopsisRef, setSynopsisRef] = useState("SYN-2026-8819");
+  const [generating, setGenerating] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [notes, setNotes] = useState(
     "Patient traveling for scheduled procedure. Pre-op bloodwork and diagnostic MRI attached. Ground-floor recovery room requested.",
   );
@@ -51,9 +55,35 @@ function SynopsisPage() {
     { name: "Primary Care Attending Referral Summary.pdf", size: "1.2 MB", verified: true },
   ];
 
-  function refreshSynopsis() {
-    setSynopsisRef(`SYN-${Math.floor(100000 + Math.random() * 900000)}`);
-    setShareTime(new Date().toISOString());
+  async function refreshSynopsis() {
+    setGenerating(true);
+    setStatusMsg(null);
+    try {
+      const res = await fetch(`${API_BASE}/synopsis/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          patientName: patient.name,
+          country: patient.country,
+          treatmentId,
+          hospitalId,
+          consentedRecords: consentedFiles.map((f) => f.name),
+          clinicalNotes: notes,
+          consentGiven: consented,
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      setSynopsisRef(json.synopsisId || `SYN-${Math.floor(100000 + Math.random() * 900000)}`);
+      setShareTime(json.timestamp || new Date().toISOString());
+      setStatusMsg("Synopsis generated and logged to audit trail.");
+    } catch {
+      setSynopsisRef(`SYN-${Math.floor(100000 + Math.random() * 900000)}`);
+      setShareTime(new Date().toISOString());
+      setStatusMsg("Generated local preview synopsis (API offline).");
+    } finally {
+      setGenerating(false);
+    }
   }
 
   return (
@@ -73,11 +103,17 @@ function SynopsisPage() {
           <Button variant="outline" size="sm" onClick={() => window.print()} className="gap-1.5">
             <Printer className="size-4" /> Print summary
           </Button>
-          <Button size="sm" onClick={refreshSynopsis} className="gap-1.5">
-            Generate new synopsis
+          <Button size="sm" onClick={refreshSynopsis} disabled={generating} className="gap-1.5">
+            {generating ? "Generating…" : "Generate new synopsis"}
           </Button>
         </div>
       </div>
+
+      {statusMsg && (
+        <div className="mt-4 rounded-lg border border-green-200 bg-green-50 px-4 py-2.5 text-sm text-green-800">
+          {statusMsg}
+        </div>
+      )}
 
       {/* One Page Document Container */}
       <div className="mt-6 rounded-xl border bg-card p-6 shadow-sm print:m-0 print:border-none print:p-0 print:shadow-none" data-testid="synopsis-document">

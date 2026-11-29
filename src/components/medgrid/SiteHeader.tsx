@@ -1,5 +1,5 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { Siren, User, LogIn } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Siren, User, LogIn, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 
@@ -11,19 +11,28 @@ const NAV = [
   { to: "/quote", label: "Free quote" },
   { to: "/synopsis", label: "Synopsis" },
   { to: "/travel", label: "Travel" },
-  { to: "/admin", label: "Admin" },
 ] as const;
 
 export function SiteHeader() {
-  const [loggedIn, setLoggedIn] = useState(false);
-  const navigate = useNavigate();
+  const [role, setRole] = useState<"guest" | "patient" | "employee">("guest");
 
   useEffect(() => {
-    setLoggedIn(!!localStorage.getItem("medgrid_token"));
-    // Listen for storage changes (login/logout in other tabs)
-    const handler = () => setLoggedIn(!!localStorage.getItem("medgrid_token"));
-    window.addEventListener("storage", handler);
-    return () => window.removeEventListener("storage", handler);
+    const syncRole = () => {
+      if (localStorage.getItem("medgrid_employee") === "true") {
+        setRole("employee");
+      } else if (localStorage.getItem("medgrid_token")) {
+        setRole("patient");
+      } else {
+        setRole("guest");
+      }
+    };
+    syncRole();
+    window.addEventListener("storage", syncRole);
+    window.addEventListener("medgrid-auth-change", syncRole);
+    return () => {
+      window.removeEventListener("storage", syncRole);
+      window.removeEventListener("medgrid-auth-change", syncRole);
+    };
   }, []);
 
   return (
@@ -41,7 +50,16 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          {loggedIn ? (
+          {role === "employee" ? (
+            <Link
+              to="/admin"
+              aria-label="Employee dashboard"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+            >
+              <ShieldCheck className="size-4" aria-hidden />
+              <span className="hidden sm:inline">Employee</span>
+            </Link>
+          ) : role === "patient" ? (
             <Link
               to="/profile"
               aria-label="My profile"

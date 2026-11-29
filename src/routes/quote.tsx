@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { data, formatUSD, getHospital, getPackage, getTreatment, meta, packagesForTreatment } from "@/data";
 import { quoteRequestSchema } from "@/data/schema";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:3001/api";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 
 type Search = { treatment?: string | undefined; package?: string | undefined };
 

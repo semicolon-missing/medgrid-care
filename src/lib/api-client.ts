@@ -14,7 +14,7 @@ import {
   travelHelp as localTravelHelp,
 } from "@/data";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:3001/api";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 
 async function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<T | null> {
   try {

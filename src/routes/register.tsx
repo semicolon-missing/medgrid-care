@@ -4,7 +4,7 @@ import { PageShell, PageTitle, fieldClass } from "@/components/medgrid/ui";
 import { Button } from "@/components/ui/button";
 import { meta } from "@/data";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:3001/api";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 
 export const Route = createFileRoute("/register")({
   head: () => ({
@@ -64,8 +64,10 @@ function RegisterPage() {
         setError(json.error ?? "Registration failed.");
         return;
       }
+      localStorage.removeItem("medgrid_employee");
       localStorage.setItem("medgrid_token", json.token);
       localStorage.setItem("medgrid_patient", JSON.stringify(json.patient));
+      window.dispatchEvent(new Event("medgrid-auth-change"));
       navigate({ to: "/profile" });
     } catch {
       setError("Network error. Please try again.");

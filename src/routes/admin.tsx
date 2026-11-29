@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useCallback } from "react";
 import { LogOut, RefreshCw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 const ADMIN_KEY = "medgrid-admin-2024";
 const DEMO_PASSWORD = "medgrid2024";
 
@@ -99,7 +100,7 @@ function LoginGate({ onLogin }: { onLogin: () => void }) {
   return (
     <PageShell>
       <div className="mx-auto mt-20 max-w-sm">
-        <h1 className="mb-6 font-display text-3xl font-semibold text-center">Admin Login</h1>
+        <h1 className="mb-6 font-display text-3xl font-semibold text-center">Employee Login</h1>
         <form onSubmit={handleSubmit} className="rounded-xl border bg-card p-6 shadow-card space-y-4">
           <div>
             <label htmlFor="admin-pw" className="mb-1 block text-sm font-medium">
@@ -118,7 +119,7 @@ function LoginGate({ onLogin }: { onLogin: () => void }) {
           <Button type="submit" className="w-full">
             Sign in
           </Button>
-          <p className="text-center text-xs text-muted-foreground">Demo password: medgrid2024</p>
+          <p className="text-center text-xs text-muted-foreground">Demo password: {DEMO_PASSWORD}</p>
         </form>
       </div>
     </PageShell>
@@ -151,7 +152,7 @@ function ReplyModal({ quote, onClose, onSuccess }: ReplyModalProps) {
     setSubmitting(true);
     setError("");
     try {
-      const res = await fetch(`/api/admin/quotes/${quote.id}/reply`, {
+      const res = await fetch(`${API_BASE}/admin/quotes/${quote.id}/reply`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -278,7 +279,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const fetchQuotes = useCallback(async () => {
     setFetchError("");
     try {
-      const res = await fetch("/api/admin/quotes", {
+      const res = await fetch(`${API_BASE}/admin/quotes`, {
         headers: { "x-admin-key": ADMIN_KEY },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -313,7 +314,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     <PageShell className="max-w-7xl">
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl font-semibold">MedGrid Admin Dashboard</h1>
+        <h1 className="font-display text-3xl font-semibold">MedGrid Employee Dashboard</h1>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => { void fetchQuotes(); }}>
             <RefreshCw className="mr-1.5 size-4" />
@@ -419,11 +420,33 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
 // ── Page root ───────────────────────────────────────────────────────────────
 
 function AdminPage() {
+  const navigate = useNavigate();
   const [authed, setAuthed] = useState(false);
 
-  if (!authed) {
-    return <LoginGate onLogin={() => setAuthed(true)} />;
+  useEffect(() => {
+    if (localStorage.getItem("medgrid_employee") === "true") {
+      setAuthed(true);
+    }
+  }, []);
+
+  function handleLogin() {
+    localStorage.removeItem("medgrid_token");
+    localStorage.removeItem("medgrid_patient");
+    localStorage.setItem("medgrid_employee", "true");
+    window.dispatchEvent(new Event("medgrid-auth-change"));
+    setAuthed(true);
   }
 
-  return <Dashboard onLogout={() => setAuthed(false)} />;
+  function handleLogout() {
+    localStorage.removeItem("medgrid_employee");
+    window.dispatchEvent(new Event("medgrid-auth-change"));
+    setAuthed(false);
+    navigate({ to: "/login" });
+  }
+
+  if (!authed) {
+    return <LoginGate onLogin={handleLogin} />;
+  }
+
+  return <Dashboard onLogout={handleLogout} />;
 }
