@@ -87,6 +87,18 @@ router.get("/", (_req, res) => {
   res.json({ count: rows.length, quotes: rows });
 });
 
+// GET /api/quotes/:id - Get single quote (omits admin_reply unless status is quoted/reviewed)
+router.get("/:id", (req, res) => {
+  const row = db.prepare("SELECT * FROM quotes WHERE id = ?").get(req.params.id) as any;
+  if (!row) return res.status(404).json({ error: "Quote not found" });
+  // Only expose admin reply when it's ready
+  if (row.status === "received") {
+    const { admin_reply, admin_replied_at, admin_name, ...rest } = row;
+    return res.json(rest);
+  }
+  res.json(row);
+});
+
 // GET /api/quotes/audit-trail - View identity and consent audit trail
 router.get("/audit-trail", (_req, res) => {
   const logs = db.prepare("SELECT * FROM consent_audit_log ORDER BY timestamp DESC LIMIT 50").all();

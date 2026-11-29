@@ -10,8 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as QuoteRouteImport } from './routes/quote'
+import { Route as QuoteStatusRouteImport } from './routes/quote-status'
 import { Route as SosRouteImport } from './routes/sos'
 import { Route as SynopsisRouteImport } from './routes/synopsis'
 import { Route as TravelRouteImport } from './routes/travel'
@@ -26,6 +28,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompareRoute = CompareRouteImport.update({
   id: '/compare',
   path: '/compare',
@@ -34,6 +41,11 @@ const CompareRoute = CompareRouteImport.update({
 const QuoteRoute = QuoteRouteImport.update({
   id: '/quote',
   path: '/quote',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuoteStatusRoute = QuoteStatusRouteImport.update({
+  id: '/quote-status',
+  path: '/quote-status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SosRoute = SosRouteImport.update({
@@ -79,8 +91,10 @@ const TreatmentsTreatmentIdRoute = TreatmentsTreatmentIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/compare': typeof CompareRoute
   '/quote': typeof QuoteRoute
+  '/quote-status': typeof QuoteStatusRoute
   '/sos': typeof SosRoute
   '/synopsis': typeof SynopsisRoute
   '/travel': typeof TravelRoute
@@ -92,8 +106,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/compare': typeof CompareRoute
   '/quote': typeof QuoteRoute
+  '/quote-status': typeof QuoteStatusRoute
   '/sos': typeof SosRoute
   '/synopsis': typeof SynopsisRoute
   '/travel': typeof TravelRoute
@@ -106,8 +122,10 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/compare': typeof CompareRoute
   '/quote': typeof QuoteRoute
+  '/quote-status': typeof QuoteStatusRoute
   '/sos': typeof SosRoute
   '/synopsis': typeof SynopsisRoute
   '/travel': typeof TravelRoute
@@ -121,8 +139,10 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/compare'
     | '/quote'
+    | '/quote-status'
     | '/sos'
     | '/synopsis'
     | '/travel'
@@ -134,8 +154,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/compare'
     | '/quote'
+    | '/quote-status'
     | '/sos'
     | '/synopsis'
     | '/travel'
@@ -147,8 +169,10 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/compare'
     | '/quote'
+    | '/quote-status'
     | '/sos'
     | '/synopsis'
     | '/travel'
@@ -161,8 +185,10 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   CompareRoute: typeof CompareRoute
   QuoteRoute: typeof QuoteRoute
+  QuoteStatusRoute: typeof QuoteStatusRoute
   SosRoute: typeof SosRoute
   SynopsisRoute: typeof SynopsisRoute
   TravelRoute: typeof TravelRoute
@@ -182,6 +208,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/compare': {
       id: '/compare'
       path: '/compare'
@@ -194,6 +227,13 @@ declare module '@tanstack/react-router' {
       path: '/quote'
       fullPath: '/quote'
       preLoaderRoute: typeof QuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quote-status': {
+      id: '/quote-status'
+      path: '/quote-status'
+      fullPath: '/quote-status'
+      preLoaderRoute: typeof QuoteStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sos': {
@@ -257,8 +297,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   CompareRoute: CompareRoute,
   QuoteRoute: QuoteRoute,
+  QuoteStatusRoute: QuoteStatusRoute,
   SosRoute: SosRoute,
   SynopsisRoute: SynopsisRoute,
   TravelRoute: TravelRoute,

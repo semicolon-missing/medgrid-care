@@ -9,6 +9,7 @@ const NAV = [
   { to: "/quote", label: "Free quote" },
   { to: "/synopsis", label: "Synopsis" },
   { to: "/travel", label: "Travel help" },
+  { to: "/admin", label: "Admin" },
 ] as const;
 
 export function SiteHeader() {

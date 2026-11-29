@@ -14,6 +14,13 @@ export const db = new DatabaseSync(DB_PATH);
 db.exec("PRAGMA foreign_keys = ON;");
 db.exec("PRAGMA journal_mode = WAL;");
 
+export function migrateDatabase() {
+  const cols = ['admin_reply', 'admin_replied_at', 'admin_name'];
+  for (const col of cols) {
+    try { db.exec(`ALTER TABLE quotes ADD COLUMN ${col} TEXT`); } catch {}
+  }
+}
+
 export function initDatabase() {
   db.exec(`
     -- 1. System Metadata

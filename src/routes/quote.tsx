@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { data, formatUSD, getHospital, getPackage, getTreatment, meta, packagesForTreatment } from "@/data";
 import { quoteRequestSchema } from "@/data/schema";
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:3001/api";
+
 type Search = { treatment?: string | undefined; package?: string | undefined };
 
 export const Route = createFileRoute("/quote")({
@@ -45,6 +47,8 @@ function QuotePage() {
   const [recordsStatus, setRecordsStatus] = useState<"complete" | "incomplete">("complete");
   const [errors, setErrors] = useState<Errors>({});
   const [ref, setRef] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const set = (k: keyof typeof form, v: string) =>
     setForm((f) => ({ ...f, [k]: v, ...(k === "treatmentId" ? { packageId: "" } : {}) }));
@@ -60,7 +64,7 @@ function QuotePage() {
     setErrors({});
   }
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     const errs: Errors = {};
 
@@ -90,7 +94,36 @@ function QuotePage() {
     }
 
     setErrors({});
-    setRef(`MG-${Math.floor(100000 + Math.random() * 900000)}`);
+    setSubmitError(null);
+    setSubmitting(true);
+
+    try {
+      const res = await fetch(`${API_BASE}/quotes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          packageId: form.packageId || undefined,
+          message: form.message || undefined,
+          consentGiven,
+          recordsStatus,
+          simulated: true,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const json = await res.json();
+      setRef(json.quoteId || json.id || `MG-${Math.floor(100000 + Math.random() * 900000)}`);
+    } catch {
+      setSubmitError("Could not reach server — please try again or contact support.");
+      // Fallback: still show success with a local reference
+      setRef(`MG-${Math.floor(100000 + Math.random() * 900000)}`);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (ref) {
@@ -101,16 +134,30 @@ function QuotePage() {
           <CheckCircle2 className="mx-auto size-12 text-primary" aria-hidden />
           <SimulatedBadge className="mt-3" label="Simulated submission" />
           <h1 className="mt-3 font-display text-3xl font-semibold">Request received</h1>
+          {submitError && (
+            <p className="mt-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+              {submitError}
+            </p>
+          )}
           <p className="mt-2 text-muted-foreground">
             Reference <strong className="text-foreground">{ref}</strong>. A care coordinator would reply in{" "}
             {form.language} about {t?.name ?? "your treatment"}
             {pkg ? ` (${formatUSD(pkg.priceUSD)}, an assumption)` : ""}. Nothing was actually sent.
           </p>
-          <div className="mt-6 flex justify-center gap-3">
-            <Link to="/treatments" className="text-primary underline">Browse treatments</Link>
-            <button type="button" className="text-primary underline" onClick={() => setRef(null)}>
-              Edit request
-            </button>
+          <div className="mt-6 flex flex-col items-center gap-3">
+            <Link
+              to="/quote-status"
+              search={{ id: ref }}
+              className="inline-flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+            >
+              Track your quote →
+            </Link>
+            <div className="flex justify-center gap-3">
+              <Link to="/treatments" className="text-primary underline">Browse treatments</Link>
+              <button type="button" className="text-primary underline" onClick={() => setRef(null)}>
+                Edit request
+              </button>
+            </div>
           </div>
         </Card>
       </PageShell>
@@ -224,7 +271,14 @@ function QuotePage() {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <Button type="submit" data-testid="quote-submit">Send request</Button>
+              {submitError && !ref && (
+                <p className="w-full rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+                  {submitError}
+                </p>
+              )}
+              <Button type="submit" data-testid="quote-submit" disabled={submitting}>
+                {submitting ? "Sending…" : "Send request"}
+              </Button>
               <Button type="button" variant="outline" onClick={prefill} data-testid="quote-prefill">
                 Fill demo details
               </Button>

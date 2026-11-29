@@ -2,19 +2,21 @@ import express from "express";
 import cors from "cors";
 import path from "node:path";
 import fs from "node:fs";
-import { initDatabase, DB_PATH } from "./db";
+import { initDatabase, migrateDatabase, DB_PATH } from "./db";
 import { seed } from "./seed";
 import discoverRoutes from "./routes/discover";
 import quotesRoutes from "./routes/quotes";
 import emergencyRoutes from "./routes/emergency";
 import casesRoutes from "./routes/cases";
 import synopsisRoutes from "./routes/synopsis";
+import adminRoutes from "./routes/admin";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 
 // Initialize database schema and auto-seed if empty
 initDatabase();
+migrateDatabase();
 if (!fs.existsSync(DB_PATH) || fs.statSync(DB_PATH).size === 0) {
   seed();
 }
@@ -47,6 +49,7 @@ app.use("/api/quotes", quotesRoutes);
 app.use("/api/emergency", emergencyRoutes);
 app.use("/api/cases", casesRoutes);
 app.use("/api/synopsis", synopsisRoutes);
+app.use("/api/admin", adminRoutes);
 
 // Global Error Handler
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
