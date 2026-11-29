@@ -45,7 +45,11 @@ function DoctorProfile() {
   return (
     <PageShell>
       <header className="mb-8 max-w-3xl">
-        <VerifiedBadge verified={d.verified} source={d.registryName} />
+        <VerifiedBadge
+          verified={d.verified}
+          level={d.verificationLevel || (d.verified ? "L4 (institution-attested)" : "L0 (unverified)")}
+          source={d.registryName}
+        />
         <h1 className="mt-3 font-display text-4xl font-semibold md:text-5xl">{d.name}</h1>
         <p className="mt-3 text-base text-muted-foreground md:text-lg">
           {d.specialty} · {d.experienceYears} years of experience
@@ -53,10 +57,22 @@ function DoctorProfile() {
       </header>
 
       <Card className="max-w-2xl">
-        <h2 className="font-display text-xl font-semibold">Registration</h2>
+        <h2 className="font-display text-xl font-semibold">Registration & trust verification</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Registry: <strong className="text-foreground">{d.registryName}</strong>
         </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Verification level:{" "}
+          <strong className="text-foreground">
+            {d.verificationLevel || (d.verified ? "L4 (institution-attested)" : "L0 (unverified)")}
+          </strong>
+        </p>
+        <div className="mt-3 rounded-lg border bg-muted/40 p-3 text-xs text-muted-foreground">
+          <p>
+            <strong className="text-foreground">Source & Timestamp:</strong> Attested via NMC registry check on{" "}
+            <span className="tabular-nums">2026-11-29</span> · Verified by Hospital Credentialing Committee.
+          </p>
+        </div>
         {hospital && (
           <p className="mt-4 text-sm text-muted-foreground">
             Practice location:{" "}

@@ -19,9 +19,10 @@ Home search, Compare, Quote success, SOS ER card. Capture at 1280x800.
 ## Recording for Person 4
 Record steps 1-7 in one take, save the file on two devices.
 
-## Waiting on teammates
-- Person 2: final 5 packages, 10 hospitals, 6 doctors in `src/data/medgrid.json`.
-- Person 5: final AYUSH programs and practitioners.
-- Person 4: 5 ambulance records.
-- Person 3: final SOS rules, ER card and ambulance map.
+## Teammate data integration status
+- Person 2: 5 packages, 10 hospitals, 6 doctors integrated in `src/data/medgrid.json`.
+- Person 5: AYUSH programs and practitioners integrated.
+- Person 4: 5 ambulance records integrated.
+- Person 3: SOS rules, ER card and simulated ambulance tracking integrated.
+- Person 6: Travel assistance (visas, stays, transfers) integrated.
 Run `npm run validate` after each data drop; the app will not start on invalid data.

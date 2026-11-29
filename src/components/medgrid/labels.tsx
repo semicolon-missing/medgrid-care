@@ -69,7 +69,35 @@ export function EvidenceLabel({ text, className }: { text: string; className?: s
   );
 }
 
-export function VerifiedBadge({ verified, source }: { verified: boolean; source?: string }) {
+export function VerifiedBadge({
+  verified,
+  level,
+  source,
+}: {
+  verified: boolean;
+  level?: string;
+  source?: string;
+}) {
+  if (level) {
+    const isL0 = level.toLowerCase().includes("l0") || !verified;
+    const isL4 = level.toLowerCase().includes("l4");
+    const label = isL0 ? "L0 · Unverified" : isL4 ? "L4 · Institution-attested" : level;
+    return (
+      <span
+        title={source || level}
+        data-testid="verification-level-badge"
+        className={cn(
+          "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+          isL0
+            ? "border border-muted-foreground/25 bg-muted text-muted-foreground"
+            : "bg-verified text-verified-foreground shadow-sm",
+        )}
+      >
+        {isL0 ? <ShieldAlert className="size-3.5" aria-hidden /> : <BadgeCheck className="size-3.5" aria-hidden />}
+        {label}
+      </span>
+    );
+  }
   return verified ? (
     <span
       title={source}

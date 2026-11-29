@@ -41,6 +41,8 @@ function QuotePage() {
     packageId: search.package && getPackage(search.package) ? search.package : "",
     message: "",
   });
+  const [consentGiven, setConsentGiven] = useState(true);
+  const [recordsStatus, setRecordsStatus] = useState<"complete" | "incomplete">("complete");
   const [errors, setErrors] = useState<Errors>({});
   const [ref, setRef] = useState<string | null>(null);
 
@@ -53,23 +55,40 @@ function QuotePage() {
   function prefill() {
     const p = meta.demo.quotePrefill;
     setForm({ ...p, packageId: p.packageId ?? "", message: p.message ?? "" });
+    setConsentGiven(true);
+    setRecordsStatus("complete");
     setErrors({});
   }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    const errs: Errors = {};
+
+    if (!consentGiven) {
+      errs.consent = "Consent is required: no record can be shared without prior patient consent (T5 safeguard).";
+    }
+
+    if (recordsStatus === "incomplete") {
+      errs.records = "Missing files requested: please upload prior diagnostic scans or history before a free quote can be issued (T6 safeguard).";
+    }
+
     const r = quoteRequestSchema.safeParse({
       ...form,
       packageId: form.packageId || undefined,
       message: form.message || undefined,
+      consentGiven,
+      recordsStatus,
       simulated: true,
     });
     if (!r.success) {
-      const errs: Errors = {};
       r.error.issues.forEach((i) => (errs[String(i.path[0])] ??= i.message));
+    }
+
+    if (Object.keys(errs).length > 0) {
       setErrors(errs);
       return;
     }
+
     setErrors({});
     setRef(`MG-${Math.floor(100000 + Math.random() * 900000)}`);
   }
@@ -159,7 +178,7 @@ function QuotePage() {
               <label htmlFor="q-message" className="mb-1 block text-sm font-medium">Anything we should know? (optional)</label>
               <textarea
                 id="q-message"
-                rows={4}
+                rows={3}
                 maxLength={1000}
                 className={`${fieldClass} h-auto py-2`}
                 value={form.message}
@@ -167,6 +186,43 @@ function QuotePage() {
               />
               {err("message")}
             </div>
+
+            <div className="rounded-lg border bg-muted/30 p-3 space-y-3">
+              <div>
+                <label htmlFor="q-records" className="mb-1 block text-sm font-medium">
+                  Medical records completeness
+                </label>
+                <select
+                  id="q-records"
+                  data-testid="records-status"
+                  className={fieldClass}
+                  value={recordsStatus}
+                  onChange={(e) => setRecordsStatus(e.target.value as "complete" | "incomplete")}
+                >
+                  <option value="complete">Complete medical records attached (scans + report)</option>
+                  <option value="incomplete">Incomplete records (missing diagnostic scans)</option>
+                </select>
+                {err("records")}
+              </div>
+
+              <div className="pt-1">
+                <label className="flex items-start gap-2 text-sm cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    id="q-consent"
+                    data-testid="quote-consent"
+                    checked={consentGiven}
+                    onChange={(e) => setConsentGiven(e.target.checked)}
+                    className="mt-1 size-4 rounded border-gray-300 text-primary"
+                  />
+                  <span>
+                    I give explicit prior consent to share these records with receiving hospitals (Key Safeguard: No record shared without prior consent).
+                  </span>
+                </label>
+                {err("consent")}
+              </div>
+            </div>
+
             <div className="flex flex-wrap gap-3">
               <Button type="submit" data-testid="quote-submit">Send request</Button>
               <Button type="button" variant="outline" onClick={prefill} data-testid="quote-prefill">

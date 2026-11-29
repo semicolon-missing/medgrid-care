@@ -38,6 +38,7 @@ export const doctorSchema = z.object({
   experienceYears: z.number().int().nonnegative(),
   verified: z.boolean(),
   registryName: z.string().min(1),
+  verificationLevel: z.string().optional(),
 });
 
 export const treatmentSchema = z.object({
@@ -100,6 +101,8 @@ export const quoteRequestSchema = z.object({
   treatmentId: z.string().min(1, "Please choose a treatment"),
   packageId: z.string().optional(),
   message: z.string().trim().max(1000).optional(),
+  consentGiven: z.boolean().default(true),
+  recordsStatus: z.enum(["complete", "incomplete"]).default("complete"),
   simulated: z.literal(true),
 });
 

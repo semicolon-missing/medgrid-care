@@ -49,6 +49,15 @@ export const EXPECTED_COUNTS = {
   ambulances: 5,
 };
 
+/**
+ * Calculates quote-to-bill variance (Equation 3.1 in project report):
+ * V = (Bfinal - Qquoted) / Qquoted * 100%
+ */
+export function calculateQuoteVariance(quotedAmount: number, finalBill: number): number {
+  if (quotedAmount <= 0) throw new Error("Quoted amount must be positive");
+  return ((finalBill - quotedAmount) / quotedAmount) * 100;
+}
+
 export interface DataIssue {
   file: string;
   /** Path to the field, e.g. "packages[2].priceUSD". */
