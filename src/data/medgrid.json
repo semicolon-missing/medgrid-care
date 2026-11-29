@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "placeholder": false,
     "owners": {
       "hospitals": "Person 2 (MedGrid Developer Handoff)",
@@ -293,6 +293,246 @@
       "erAvailable": true,
       "lat": 26.7447,
       "lng": 80.9388
+    },
+    {
+      "id": "fac_14",
+      "name": "Christian Medical College",
+      "city": "Vellore",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "verificationSource": "Official provider directory (src_hosp)",
+      "bedsTotal": 2700,
+      "bedsAvailable": 22,
+      "specialties": [
+        "Orthopaedics",
+        "Oncology",
+        "Neurology",
+        "Emergency medicine"
+      ],
+      "languages": [
+        "English",
+        "Tamil",
+        "Hindi"
+      ],
+      "erAvailable": true,
+      "lat": 12.9165,
+      "lng": 79.1325
+    },
+    {
+      "id": "fac_15",
+      "name": "Tata Memorial Hospital",
+      "city": "Mumbai",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "verificationSource": "Official provider directory (src_hosp)",
+      "bedsTotal": 629,
+      "bedsAvailable": 3,
+      "specialties": [
+        "Oncology",
+        "Radiation oncology",
+        "Surgical oncology",
+        "Emergency medicine"
+      ],
+      "languages": [
+        "English",
+        "Hindi",
+        "Marathi"
+      ],
+      "erAvailable": true,
+      "lat": 18.998,
+      "lng": 72.8126
+    },
+    {
+      "id": "fac_16",
+      "name": "Amrita Institute of Medical Sciences",
+      "city": "Kochi",
+      "accreditation": "JCI & NABH accredited",
+      "verified": true,
+      "verificationSource": "Official provider directory (src_hosp)",
+      "bedsTotal": 1350,
+      "bedsAvailable": 11,
+      "specialties": [
+        "Cardiology",
+        "Neurology",
+        "Orthopaedics",
+        "Emergency medicine"
+      ],
+      "languages": [
+        "English",
+        "Malayalam",
+        "Hindi"
+      ],
+      "erAvailable": true,
+      "lat": 10.0215,
+      "lng": 76.3098
+    },
+    {
+      "id": "fac_17",
+      "name": "BLK-Max Super Speciality Hospital",
+      "city": "New Delhi",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "verificationSource": "Official provider directory (src_hosp)",
+      "bedsTotal": 650,
+      "bedsAvailable": 9,
+      "specialties": [
+        "Bone marrow transplant",
+        "Cardiology",
+        "Orthopaedics",
+        "Emergency medicine"
+      ],
+      "languages": [
+        "English",
+        "Hindi",
+        "Punjabi"
+      ],
+      "erAvailable": true,
+      "lat": 28.6534,
+      "lng": 77.1876
+    },
+    {
+      "id": "fac_18",
+      "name": "Apollo Hospitals, Jubilee Hills",
+      "city": "Hyderabad",
+      "accreditation": "JCI & NABH accredited",
+      "verified": true,
+      "verificationSource": "Official provider directory (src_hosp)",
+      "bedsTotal": 700,
+      "bedsAvailable": 6,
+      "specialties": [
+        "Cardiology",
+        "Orthopaedics",
+        "Gastroenterology",
+        "Emergency medicine"
+      ],
+      "languages": [
+        "English",
+        "Telugu",
+        "Hindi"
+      ],
+      "erAvailable": true,
+      "lat": 17.4315,
+      "lng": 78.4078
+    },
+    {
+      "id": "fac_19",
+      "name": "Wockhardt Hospital, Mumbai Central",
+      "city": "Mumbai",
+      "accreditation": "JCI & NABH accredited",
+      "verified": true,
+      "verificationSource": "Official provider directory (src_hosp)",
+      "bedsTotal": 450,
+      "bedsAvailable": 4,
+      "specialties": [
+        "Orthopaedics",
+        "Cardiology",
+        "Neurology",
+        "Emergency medicine"
+      ],
+      "languages": [
+        "English",
+        "Hindi",
+        "Marathi"
+      ],
+      "erAvailable": true,
+      "lat": 18.9696,
+      "lng": 72.8187
+    },
+    {
+      "id": "fac_20",
+      "name": "PGIMER — Post Graduate Institute of Medical Education and Research",
+      "city": "Chandigarh",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "verificationSource": "Official provider directory (src_hosp)",
+      "bedsTotal": 1900,
+      "bedsAvailable": 20,
+      "specialties": [
+        "Cardiology",
+        "Neurology",
+        "Orthopaedics",
+        "Emergency medicine"
+      ],
+      "languages": [
+        "English",
+        "Hindi",
+        "Punjabi"
+      ],
+      "erAvailable": true,
+      "lat": 30.7651,
+      "lng": 76.7761
+    },
+    {
+      "id": "fac_21",
+      "name": "Care Hospitals, Banjara Hills",
+      "city": "Hyderabad",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "verificationSource": "Official provider directory (src_hosp)",
+      "bedsTotal": 400,
+      "bedsAvailable": 7,
+      "specialties": [
+        "Cardiology",
+        "Orthopaedics",
+        "Gastroenterology",
+        "Emergency medicine"
+      ],
+      "languages": [
+        "English",
+        "Telugu",
+        "Hindi"
+      ],
+      "erAvailable": true,
+      "lat": 17.4138,
+      "lng": 78.4482
+    },
+    {
+      "id": "fac_22",
+      "name": "Jaslok Hospital and Research Centre",
+      "city": "Mumbai",
+      "accreditation": "NABH accredited",
+      "verified": false,
+      "verificationSource": "Self-declared (pending NABH audit — src_jaslok)",
+      "bedsTotal": 350,
+      "bedsAvailable": 2,
+      "specialties": [
+        "Neurology",
+        "Gastroenterology",
+        "Internal medicine",
+        "Emergency medicine"
+      ],
+      "languages": [
+        "English",
+        "Hindi",
+        "Marathi",
+        "Gujarati"
+      ],
+      "erAvailable": true,
+      "lat": 18.9754,
+      "lng": 72.8073
+    },
+    {
+      "id": "fac_23",
+      "name": "Rajiv Gandhi Government General Hospital",
+      "city": "Chennai",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "verificationSource": "Official provider directory (src_hosp)",
+      "bedsTotal": 2600,
+      "bedsAvailable": 30,
+      "specialties": [
+        "Emergency medicine",
+        "Orthopaedics",
+        "Internal medicine"
+      ],
+      "languages": [
+        "English",
+        "Tamil",
+        "Hindi"
+      ],
+      "erAvailable": true,
+      "lat": 13.0836,
+      "lng": 80.2824
     }
   ],
   "doctors": [
@@ -382,6 +622,64 @@
       "verified": true,
       "registryName": "National Medical Commission (NMC SIM-0006)",
       "verificationLevel": "L4 (institution-attested)"
+    },
+    {
+      "id": "doc_13",
+      "name": "Dr. V. Krishnaswamy",
+      "specialty": "Neurology",
+      "hospitalId": "fac_14",
+      "languages": [
+        "English",
+        "Tamil"
+      ],
+      "experienceYears": 24,
+      "verified": true,
+      "registryName": "National Medical Commission (NMC SIM-0013)",
+      "verificationLevel": "L4 (institution-attested)"
+    },
+    {
+      "id": "doc_14",
+      "name": "Dr. F. D'Souza",
+      "specialty": "Surgical oncology",
+      "hospitalId": "fac_15",
+      "languages": [
+        "English",
+        "Hindi",
+        "Marathi"
+      ],
+      "experienceYears": 19,
+      "verified": true,
+      "registryName": "National Medical Commission (NMC SIM-0014)",
+      "verificationLevel": "L3 (board-certified)"
+    },
+    {
+      "id": "doc_15",
+      "name": "Dr. T. Menon",
+      "specialty": "Cardiology",
+      "hospitalId": "fac_16",
+      "languages": [
+        "English",
+        "Malayalam"
+      ],
+      "experienceYears": 17,
+      "verified": true,
+      "registryName": "National Medical Commission (NMC SIM-0015)",
+      "verificationLevel": "L3 (board-certified)"
+    },
+    {
+      "id": "doc_16",
+      "name": "Dr. G. Singh",
+      "specialty": "Bone marrow transplant",
+      "hospitalId": "fac_17",
+      "languages": [
+        "English",
+        "Hindi",
+        "Punjabi"
+      ],
+      "experienceYears": 21,
+      "verified": true,
+      "registryName": "National Medical Commission (NMC SIM-0016)",
+      "verificationLevel": "L4 (institution-attested)"
     }
   ],
   "treatments": [
@@ -426,6 +724,47 @@
       ]
     },
     {
+      "id": "trt_06",
+      "name": "Cataract surgery",
+      "system": "allopathy",
+      "description": "Removal of the clouded natural lens and replacement with an artificial intraocular lens (IOL) to restore vision.",
+      "typicalDays": 1,
+      "keywords": [
+        "cataract",
+        "eye surgery",
+        "IOL",
+        "lens replacement",
+        "ophthalmology"
+      ]
+    },
+    {
+      "id": "trt_07",
+      "name": "Liver transplant",
+      "system": "allopathy",
+      "description": "Surgical replacement of a diseased liver with a healthy donor liver, performed at specialized transplant centres.",
+      "typicalDays": 21,
+      "keywords": [
+        "liver transplant",
+        "organ transplant",
+        "hepatic surgery",
+        "cirrhosis"
+      ]
+    },
+    {
+      "id": "trt_08",
+      "name": "Hip replacement",
+      "system": "allopathy",
+      "description": "Surgical procedure to replace a damaged hip joint with a prosthetic implant, restoring mobility and reducing pain.",
+      "typicalDays": 5,
+      "keywords": [
+        "hip replacement",
+        "THR",
+        "total hip replacement",
+        "hip surgery",
+        "joint replacement"
+      ]
+    },
+    {
       "id": "trt_04",
       "name": "Panchakarma (AYUSH service listing)",
       "system": "ayurveda",
@@ -449,6 +788,35 @@
         "homeopathy",
         "constitutional consultation",
         "homeopathic",
+        "ayush"
+      ]
+    },
+    {
+      "id": "trt_09",
+      "name": "Yoga & naturopathy wellness retreat",
+      "system": "yoga",
+      "description": "Structured therapeutic yoga, pranayama, and naturopathy program for holistic wellness under registered yoga instructors.",
+      "typicalDays": 7,
+      "keywords": [
+        "yoga",
+        "naturopathy",
+        "wellness",
+        "pranayama",
+        "ayush",
+        "holistic"
+      ]
+    },
+    {
+      "id": "trt_10",
+      "name": "Unani consultation & herbal formulation",
+      "system": "unani",
+      "description": "Traditional Unani medicine consultation and prescription of classical herbal-mineral formulations by a registered Hakeem.",
+      "typicalDays": 7,
+      "keywords": [
+        "unani",
+        "hakeem",
+        "herbal medicine",
+        "tibb",
         "ayush"
       ]
     }
@@ -558,6 +926,131 @@
         "International attendant airfare and transit"
       ],
       "stayDays": 8
+    },
+    {
+      "id": "pkg_05",
+      "treatmentId": "trt_06",
+      "hospitalId": "fac_01",
+      "priceUSD": 1200,
+      "isAssumption": true,
+      "inclusions": [
+        "Phacoemulsification with foldable IOL (single eye)",
+        "Pre-operative biometry and keratometry",
+        "Surgeon and OT charges",
+        "Eye drops for post-operative week"
+      ],
+      "exclusions": [
+        "Premium toric or multifocal IOL upgrade",
+        "Bilateral simultaneous surgery surcharge",
+        "Specialist optics prescription and spectacles",
+        "International travel and accommodation"
+      ],
+      "stayDays": 1
+    },
+    {
+      "id": "pkg_06",
+      "treatmentId": "trt_07",
+      "hospitalId": "fac_07",
+      "priceUSD": 28000,
+      "isAssumption": true,
+      "inclusions": [
+        "Liver transplant surgery (deceased or living donor)",
+        "ICU stay (7 nights) and ward stay (14 nights)",
+        "Hepato-biliary surgical team and anaesthesia",
+        "Standard immunosuppression protocol (induction phase)",
+        "Post-operative liver function monitoring and dietitian support"
+      ],
+      "exclusions": [
+        "Living donor evaluation, surgery and recovery",
+        "Long-term immunosuppressant medication (post-discharge)",
+        "Donor organ procurement logistics and transport",
+        "Re-transplantation in case of primary non-function"
+      ],
+      "stayDays": 21
+    },
+    {
+      "id": "pkg_07",
+      "treatmentId": "trt_08",
+      "hospitalId": "fac_11",
+      "priceUSD": 5800,
+      "isAssumption": true,
+      "inclusions": [
+        "Total hip replacement (cemented or cementless implant)",
+        "Orthopaedic surgeon, assistant and anaesthesia team",
+        "Single room accommodation (5 nights)",
+        "Standard X-rays and routine blood panel",
+        "Post-operative physiotherapy and discharge instructions"
+      ],
+      "exclusions": [
+        "Custom or revision hip implants",
+        "Blood transfusion beyond 2 units",
+        "Pre-existing joint infection management",
+        "International travel, visa and hotel stay"
+      ],
+      "stayDays": 5
+    },
+    {
+      "id": "pkg_08",
+      "treatmentId": "trt_02",
+      "hospitalId": "fac_11",
+      "priceUSD": 4950,
+      "isAssumption": true,
+      "inclusions": [
+        "Bilateral knee replacement (both knees, staged)",
+        "Robotic-assisted navigation surcharge included",
+        "Single room accommodation (7 nights)",
+        "Orthopaedic implants (standard grade)",
+        "Physiotherapy — 10 sessions inpatient"
+      ],
+      "exclusions": [
+        "Premium revision implants",
+        "Extended physiotherapy beyond discharge",
+        "Companion room",
+        "International airfare and visa"
+      ],
+      "stayDays": 7
+    },
+    {
+      "id": "pkg_09",
+      "treatmentId": "trt_01",
+      "hospitalId": "fac_11",
+      "priceUSD": 6500,
+      "isAssumption": true,
+      "inclusions": [
+        "CABG via mini-thoracotomy (minimally invasive option)",
+        "Cardiac surgical and perfusion team",
+        "CCU (2 nights) and standard room (6 nights)",
+        "Pre-operative echo, angiography review and ECG",
+        "Cardiac physiotherapy and dietary counseling"
+      ],
+      "exclusions": [
+        "Coronary angiography pre-admission",
+        "Pacemaker or IABP if required",
+        "Blood products beyond standard provision",
+        "International travel and visa"
+      ],
+      "stayDays": 8
+    },
+    {
+      "id": "pkg_10",
+      "treatmentId": "trt_06",
+      "hospitalId": "fac_16",
+      "priceUSD": 1400,
+      "isAssumption": true,
+      "inclusions": [
+        "Bilateral cataract surgery (sequential, two visits)",
+        "Premium monofocal IOL (bilateral)",
+        "Pre-operative biometry and keratometry both eyes",
+        "Surgeon and OT charges (two procedures)",
+        "Post-operative review (2 visits)"
+      ],
+      "exclusions": [
+        "Premium multifocal or extended depth-of-focus IOL",
+        "LASIK or corneal refractive co-procedure",
+        "Spectacle prescription and lenses",
+        "International travel and accommodation"
+      ],
+      "stayDays": 2
     }
   ],
   "ayushPrograms": [
@@ -651,6 +1144,97 @@
         "doc_12"
       ],
       "safetyNote": "Listed as a consultation service category. Do not discontinue evidence-based conventional therapies."
+    },
+    {
+      "id": "prg_yoga_01",
+      "treatmentId": "trt_09",
+      "name": "Yoga & naturopathy wellness retreat, 7 days",
+      "system": "yoga",
+      "days": 7,
+      "inclusions": [
+        "Daily structured asana and pranayama sessions",
+        "Naturopathy hydrotherapy and mud therapy",
+        "Diet counseling and satvik meal plan",
+        "Residential accommodation at centre"
+      ],
+      "evidenceLabel": "RCT-supported (yoga for stress and musculoskeletal symptoms)",
+      "practitionerIds": [
+        "doc_17"
+      ],
+      "safetyNote": "Suitable as a complementary wellness program. Not a treatment for acute or serious medical conditions."
+    },
+    {
+      "id": "prg_yoga_02",
+      "treatmentId": "trt_09",
+      "name": "Therapeutic yoga for chronic back pain, 10 days",
+      "system": "yoga",
+      "days": 10,
+      "inclusions": [
+        "Personalized asana protocol for lumbar and cervical care",
+        "Daily pranayama and relaxation techniques",
+        "Nutritional counseling and lifestyle assessment",
+        "Supervised residential stay"
+      ],
+      "evidenceLabel": "RCT-supported (yoga for chronic low-back pain)",
+      "practitionerIds": [
+        "doc_17",
+        "doc_18"
+      ],
+      "safetyNote": "Consult your orthopaedic consultant before enrolling if you have a diagnosed disc prolapse or surgical implant."
+    },
+    {
+      "id": "prg_unani_01",
+      "treatmentId": "trt_10",
+      "name": "Unani herbal consultation, 7 days",
+      "system": "unani",
+      "days": 7,
+      "inclusions": [
+        "Initial Mizaj (temperament) assessment by registered Hakeem",
+        "Prescription of classical Unani herbal-mineral compound",
+        "Regimenal therapy (Ilaj-bil-Tadbeer) sessions",
+        "Follow-up consultation on day 7"
+      ],
+      "evidenceLabel": "Traditional practice (classical Tibb Al-Nabawi text; limited RCTs)",
+      "practitionerIds": [
+        "doc_19"
+      ],
+      "safetyNote": "Do not discontinue prescription medicines without your treating physician's advice. Some classical Unani mineral preparations are not recommended alongside modern anticoagulants."
+    },
+    {
+      "id": "prg_ayu_04",
+      "treatmentId": "trt_04",
+      "name": "Shirodhara stress-relief program, 5 days",
+      "system": "ayurveda",
+      "days": 5,
+      "inclusions": [
+        "Daily shirodhara (continuous warm oil stream) session",
+        "Abhyanga full-body oil massage",
+        "Consultation with Vaidya on day 1",
+        "Herbal teas and satvik dietary support"
+      ],
+      "evidenceLabel": "Observational study supported (Shirodhara for anxiety symptoms)",
+      "practitionerIds": [
+        "doc_08",
+        "doc_10"
+      ],
+      "safetyNote": "Not suitable for patients with active scalp infections, recent head trauma, or certain neurological conditions. Seek Vaidya clearance first."
+    },
+    {
+      "id": "prg_hom_03",
+      "treatmentId": "trt_05",
+      "name": "Paediatric homeopathy assessment, 3 days",
+      "system": "homeopathy",
+      "days": 3,
+      "inclusions": [
+        "Detailed child constitutional case-taking",
+        "Miasmatic analysis and remedy selection",
+        "Parent guidance session on dose management"
+      ],
+      "evidenceLabel": "Observational practice (no evidence cited)",
+      "practitionerIds": [
+        "doc_20"
+      ],
+      "safetyNote": "Do not use as a substitute for childhood vaccinations or evidence-based paediatric care. Consult your child's paediatrician."
     }
   ],
   "ayushPractitioners": [
@@ -701,6 +1285,54 @@
       "registry": "NCH",
       "verified": true,
       "centre": "National Institute of Homoeopathy, Kolkata"
+    },
+    {
+      "id": "doc_17",
+      "name": "Yog Acharya R. Mishra",
+      "system": "yoga",
+      "registry": "Ministry of AYUSH",
+      "verified": true,
+      "centre": "Morarji Desai National Institute of Yoga, New Delhi"
+    },
+    {
+      "id": "doc_18",
+      "name": "Dr. A. Kulkarni (Naturopathy)",
+      "system": "naturopathy",
+      "registry": "Ministry of AYUSH",
+      "verified": true,
+      "centre": "National Institute of Naturopathy, Pune"
+    },
+    {
+      "id": "doc_19",
+      "name": "Hakeem Z. Ahmed",
+      "system": "unani",
+      "registry": "CCRUM",
+      "verified": true,
+      "centre": "Central Research Institute of Unani Medicine, Hyderabad"
+    },
+    {
+      "id": "doc_20",
+      "name": "Dr. S. Ghosh (BHMS, Paeds)",
+      "system": "homeopathy",
+      "registry": "NCH",
+      "verified": false,
+      "centre": "National Institute of Homoeopathy, Kolkata"
+    },
+    {
+      "id": "doc_21",
+      "name": "Vaidya L. Pillai",
+      "system": "ayurveda",
+      "registry": "NCISM",
+      "verified": true,
+      "centre": "Sreedhareeyam Ayurvedic Hospital, Koothattukulam"
+    },
+    {
+      "id": "doc_22",
+      "name": "Hakeem F. Khan",
+      "system": "unani",
+      "registry": "CCRUM",
+      "verified": false,
+      "centre": "Aligarh Unani Medical College, Aligarh"
     }
   ],
   "ambulances": [

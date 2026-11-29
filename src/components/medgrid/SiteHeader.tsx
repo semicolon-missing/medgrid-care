@@ -1,18 +1,31 @@
-import { Link } from "@tanstack/react-router";
-import { Siren } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Siren, User, LogIn } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
 
 const NAV = [
   { to: "/treatments", label: "Treatments" },
   { to: "/hospitals", label: "Hospitals" },
+  { to: "/ayush", label: "AYUSH" },
   { to: "/compare", label: "Compare" },
   { to: "/quote", label: "Free quote" },
   { to: "/synopsis", label: "Synopsis" },
-  { to: "/travel", label: "Travel help" },
+  { to: "/travel", label: "Travel" },
   { to: "/admin", label: "Admin" },
 ] as const;
 
 export function SiteHeader() {
+  const [loggedIn, setLoggedIn] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setLoggedIn(!!localStorage.getItem("medgrid_token"));
+    // Listen for storage changes (login/logout in other tabs)
+    const handler = () => setLoggedIn(!!localStorage.getItem("medgrid_token"));
+    window.addEventListener("storage", handler);
+    return () => window.removeEventListener("storage", handler);
+  }, []);
+
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
@@ -27,15 +40,36 @@ export function SiteHeader() {
             <NavLink key={n.to} to={n.to} label={n.label} />
           ))}
         </nav>
-        <Link
-          to="/sos"
-          aria-label="SOS emergency"
-          data-testid="header-sos"
-          className="ml-auto inline-flex h-10 items-center gap-2 rounded-full bg-sos px-4 text-sm font-extrabold uppercase tracking-widest text-sos-foreground shadow-sos animate-pulse-ring hover:bg-sos/90"
-        >
-          <Siren className="size-4" aria-hidden />
-          SOS
-        </Link>
+        <div className="ml-auto flex items-center gap-2">
+          {loggedIn ? (
+            <Link
+              to="/profile"
+              aria-label="My profile"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+            >
+              <User className="size-4" aria-hidden />
+              <span className="hidden sm:inline">Profile</span>
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              aria-label="Sign in"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+            >
+              <LogIn className="size-4" aria-hidden />
+              <span className="hidden sm:inline">Sign in</span>
+            </Link>
+          )}
+          <Link
+            to="/sos"
+            aria-label="SOS emergency"
+            data-testid="header-sos"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-sos px-4 text-sm font-extrabold uppercase tracking-widest text-sos-foreground shadow-sos animate-pulse-ring hover:bg-sos/90"
+          >
+            <Siren className="size-4" aria-hidden />
+            SOS
+          </Link>
+        </div>
       </div>
       <nav
         className="flex gap-1 overflow-x-auto border-t px-3 py-1.5 md:hidden"

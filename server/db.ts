@@ -19,6 +19,34 @@ export function migrateDatabase() {
   for (const col of cols) {
     try { db.exec(`ALTER TABLE quotes ADD COLUMN ${col} TEXT`); } catch {}
   }
+  migratePatients();
+}
+
+export function migratePatients() {
+  // Create table if it doesn't exist yet (safe no-op if already present)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS patients (
+      id TEXT PRIMARY KEY,
+      email TEXT UNIQUE NOT NULL,
+      name TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      country TEXT NOT NULL DEFAULT '',
+      language TEXT NOT NULL DEFAULT 'English',
+      phone TEXT,
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now'))
+    );
+  `);
+  // Add columns that might be missing on older DB files
+  const patientCols = ['country', 'language', 'phone', 'updated_at'];
+  for (const col of patientCols) {
+    try {
+      if (col === 'country') db.exec(`ALTER TABLE patients ADD COLUMN country TEXT NOT NULL DEFAULT ''`);
+      else if (col === 'language') db.exec(`ALTER TABLE patients ADD COLUMN language TEXT NOT NULL DEFAULT 'English'`);
+      else if (col === 'phone') db.exec(`ALTER TABLE patients ADD COLUMN phone TEXT`);
+      else if (col === 'updated_at') db.exec(`ALTER TABLE patients ADD COLUMN updated_at TEXT DEFAULT (datetime('now'))`);
+    } catch {}
+  }
 }
 
 export function initDatabase() {

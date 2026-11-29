@@ -5,8 +5,8 @@ import { z } from "zod";
  * Every page renders from this data. Never hardcode prices or names in components.
  */
 
-export const systemSchema = z.enum(["allopathy", "ayurveda", "homeopathy"]);
-export const ayushSystemSchema = z.enum(["ayurveda", "homeopathy"]);
+export const systemSchema = z.enum(["allopathy", "ayurveda", "homeopathy", "yoga", "unani", "siddha", "naturopathy"]);
+export const ayushSystemSchema = z.enum(["ayurveda", "homeopathy", "yoga", "unani", "siddha", "naturopathy"]);
 
 const id = z.string().min(1);
 const lat = z.number().min(-90).max(90);
@@ -79,7 +79,7 @@ export const ayushPractitionerSchema = z.object({
   id,
   name: z.string().min(1),
   system: ayushSystemSchema,
-  registry: z.enum(["NCISM", "NCH"]),
+  registry: z.enum(["NCISM", "NCH", "CCRYN", "CCRH", "CCRUM", "CCRS", "Ministry of AYUSH"]),
   verified: z.boolean(),
   centre: z.string().min(1),
 });

@@ -10,6 +10,7 @@ import emergencyRoutes from "./routes/emergency";
 import casesRoutes from "./routes/cases";
 import synopsisRoutes from "./routes/synopsis";
 import adminRoutes from "./routes/admin";
+import authRoutes from "./routes/auth";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -50,6 +51,18 @@ app.use("/api/emergency", emergencyRoutes);
 app.use("/api/cases", casesRoutes);
 app.use("/api/synopsis", synopsisRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/auth", authRoutes);
+
+// Serve built frontend in production
+const DIST_DIR = path.join(process.cwd(), "dist");
+if (fs.existsSync(DIST_DIR)) {
+  app.use(express.static(DIST_DIR));
+  // SPA fallback — serve index.html for all non-API routes
+  app.get(/^(?!\/api).*/, (_req, res) => {
+    res.sendFile(path.join(DIST_DIR, "index.html"));
+  });
+  console.log(`📁 Serving static frontend from ${DIST_DIR}`);
+}
 
 // Global Error Handler
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
@@ -63,8 +76,7 @@ if (process.env.NODE_ENV !== "test") {
     console.log(`\n======================================================`);
     console.log(`🚀 MedGrid Express + SQLite API is live on port ${PORT}`);
     console.log(`📡 Health Check: http://localhost:${PORT}/api/health`);
-    console.log(`🔍 Treatments:   http://localhost:${PORT}/api/treatments`);
-    console.log(`🏥 Hospitals:    http://localhost:${PORT}/api/hospitals`);
+    console.log(`🏠 Frontend:     http://localhost:${PORT}`);
     console.log(`💬 Quotes:       http://localhost:${PORT}/api/quotes`);
     console.log(`🚨 Emergency:    http://localhost:${PORT}/api/emergency/triage`);
     console.log(`======================================================\n`);
