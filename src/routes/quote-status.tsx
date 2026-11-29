@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { CheckCircle2, Clock, XCircle, MessageSquare, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/medgrid/ui";
-import { SimulatedBadge } from "@/components/medgrid/labels";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 
@@ -181,8 +180,6 @@ function StatusCard({
             Refresh
           </Button>
         </div>
-
-        <SimulatedBadge className="mb-4" label="Simulated submission" />
 
         <div className="rounded-xl border bg-card shadow-card divide-y overflow-hidden">
           {/* Status row */}

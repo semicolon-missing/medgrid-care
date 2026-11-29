@@ -28,10 +28,10 @@ test("demo click path runs without errors", async ({ page }) => {
 
   await page.goto("/hospitals");
   await page.getByTestId("hospital-list").getByRole("link").first().click();
-  await expect(page.getByTestId("hospital-beds")).toBeVisible();
+  await expect(page.getByTestId("hospital-capacity")).toBeVisible();
 
-  await page.goto("/sos");
-  await expect(page.locator("body")).toContainText(/simulated/i);
+  await page.goto("/synopsis");
+  await expect(page.getByTestId("synopsis-document")).toBeVisible();
 
   expect(errors).toEqual([]);
 });

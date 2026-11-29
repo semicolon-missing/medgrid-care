@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin, Siren } from "lucide-react";
 import { RouteError } from "@/components/medgrid/RouteError";
-import { BedsAvailable, VerifiedBadge } from "@/components/medgrid/labels";
+import { VerifiedBadge } from "@/components/medgrid/labels";
 import { Card, Chips, PageShell, PageTitle, fieldClass } from "@/components/medgrid/ui";
 import { data } from "@/data";
 
@@ -14,9 +14,9 @@ export const Route = createFileRoute("/hospitals/")({
   head: () => ({
     meta: [
       { title: "Hospitals | MedGrid" },
-      { name: "description", content: "Browse verified hospitals across India with simulated bed availability." },
+      { name: "description", content: "Browse verified hospitals across India." },
       { property: "og:title", content: "Hospitals | MedGrid" },
-      { property: "og:description", content: "Browse verified hospitals across India with simulated bed availability." },
+      { property: "og:description", content: "Browse verified hospitals across India." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -36,7 +36,7 @@ function HospitalsPage() {
       <PageTitle
         eyebrow="Hospitals"
         title="Verified hospitals across India"
-        intro="Each hospital shows where its verification comes from. Bed numbers are simulated."
+        intro="Each hospital shows where its verification comes from, its accreditation, and its specialties."
       />
       <div className="mb-6 max-w-xs">
         <label htmlFor="city" className="mb-1 block text-sm font-medium">City</label>
@@ -76,7 +76,6 @@ function HospitalsPage() {
                   <MapPin className="mr-1 inline size-4" aria-hidden />
                   {h.city} · {h.accreditation}
                 </p>
-                <BedsAvailable available={h.bedsAvailable} total={h.bedsTotal} />
                 <Chips items={h.specialties} />
               </Card>
             </li>

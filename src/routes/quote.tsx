@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { RouteError } from "@/components/medgrid/RouteError";
-import { AssumptionLabel, Price, SimulatedBadge } from "@/components/medgrid/labels";
+import { AssumptionLabel, Price } from "@/components/medgrid/labels";
 import { Card, PageShell, PageTitle, fieldClass } from "@/components/medgrid/ui";
 import { Button } from "@/components/ui/button";
 import { data, formatUSD, getHospital, getPackage, getTreatment, meta, packagesForTreatment } from "@/data";
@@ -20,9 +20,9 @@ export const Route = createFileRoute("/quote")({
   head: () => ({
     meta: [
       { title: "Free quote | MedGrid" },
-      { name: "description", content: "Request a free quote in your language. Submission is simulated." },
+      { name: "description", content: "Request a free quote in your language." },
       { property: "og:title", content: "Free quote | MedGrid" },
-      { property: "og:description", content: "Request a free quote in your language. Submission is simulated." },
+      { property: "og:description", content: "Request a free quote in your language." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -132,7 +132,6 @@ function QuotePage() {
       <PageShell>
         <Card className="mx-auto max-w-xl text-center" data-testid="quote-success">
           <CheckCircle2 className="mx-auto size-12 text-primary" aria-hidden />
-          <SimulatedBadge className="mt-3" label="Simulated submission" />
           <h1 className="mt-3 font-display text-3xl font-semibold">Request received</h1>
           {submitError && (
             <p className="mt-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
@@ -142,7 +141,7 @@ function QuotePage() {
           <p className="mt-2 text-muted-foreground">
             Reference <strong className="text-foreground">{ref}</strong>. A care coordinator would reply in{" "}
             {form.language} about {t?.name ?? "your treatment"}
-            {pkg ? ` (${formatUSD(pkg.priceUSD)}, an assumption)` : ""}. Nothing was actually sent.
+            {pkg ? ` (${formatUSD(pkg.priceUSD)}, an assumption)` : ""}.
           </p>
           <div className="mt-6 flex flex-col items-center gap-3">
             <Link
@@ -172,7 +171,7 @@ function QuotePage() {
       <PageTitle
         eyebrow="Free quote"
         title="Get a quote in your language"
-        intro={<>No payment, no obligation. <SimulatedBadge label="Submission is simulated" /></>}
+        intro="No payment, no obligation."
       />
       <div className="grid gap-6 md:grid-cols-[1fr_320px]">
         <Card>

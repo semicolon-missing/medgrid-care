@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Check, X } from "lucide-react";
 import { RouteError } from "@/components/medgrid/RouteError";
-import { BedsAvailable, Price, VerifiedBadge } from "@/components/medgrid/labels";
+import { Price, VerifiedBadge } from "@/components/medgrid/labels";
 import { PageShell, PageTitle } from "@/components/medgrid/ui";
 import { buttonVariants } from "@/components/ui/button";
 import { data, formatUSD, getHospital, getTreatment } from "@/data";
@@ -117,13 +117,6 @@ function ComparePage() {
               ))}
             </Row>
             <Row label="Total stay">{cols.map((c) => <Cell key={c.pkg.id}>{c.pkg.stayDays} days</Cell>)}</Row>
-            <Row label="Beds free">
-              {cols.map((c) => (
-                <Cell key={c.pkg.id}>
-                  <BedsAvailable available={c.hospital.bedsAvailable} total={c.hospital.bedsTotal} />
-                </Cell>
-              ))}
-            </Row>
             <Row label="Languages">{cols.map((c) => <Cell key={c.pkg.id}>{c.hospital.languages.join(", ")}</Cell>)}</Row>
             <Row label="Included">
               {cols.map((c) => (

@@ -104,7 +104,7 @@ export async function submitQuoteInquiry(quote: {
     quoteId: `quote_${Date.now()}`,
     status: "received",
     simulated: true,
-    message: "Quote inquiry registered locally (Simulated).",
+    message: "Quote inquiry registered locally.",
   };
 }
 

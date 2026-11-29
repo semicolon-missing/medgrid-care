@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-ro
 import { useState } from "react";
 import { ArrowRight, Check, Plane } from "lucide-react";
 import { RouteError } from "@/components/medgrid/RouteError";
-import { BedsAvailable, EvidenceLabel, Price, SystemTag, VerifiedBadge } from "@/components/medgrid/labels";
+import { EvidenceLabel, Price, SystemTag, VerifiedBadge } from "@/components/medgrid/labels";
 import { Card, PageShell } from "@/components/medgrid/ui";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -141,7 +141,6 @@ function AllopathyPackages({ treatmentId }: { treatmentId: string }) {
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <VerifiedBadge verified={h.verified} source={h.verificationSource} />
-                    <BedsAvailable available={h.bedsAvailable} total={h.bedsTotal} />
                   </div>
                   <div className="mt-4">
                     <Price usd={p.priceUSD} />

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Siren, User, LogIn, ShieldCheck } from "lucide-react";
+import { User, LogIn, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 
@@ -78,15 +78,6 @@ export function SiteHeader() {
               <span className="hidden sm:inline">Sign in</span>
             </Link>
           )}
-          <Link
-            to="/sos"
-            aria-label="SOS emergency"
-            data-testid="header-sos"
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-sos px-4 text-sm font-extrabold uppercase tracking-widest text-sos-foreground shadow-sos animate-pulse-ring hover:bg-sos/90"
-          >
-            <Siren className="size-4" aria-hidden />
-            SOS
-          </Link>
         </div>
       </div>
       <nav
@@ -120,9 +111,8 @@ export function SiteFooter() {
     <footer className="mt-16 border-t bg-muted/60">
       <div className="mx-auto max-w-6xl space-y-2 px-4 py-6 text-xs text-muted-foreground">
         <p>
-          Demo build. All hospitals, doctors, practitioners and prices are placeholder data. Prices are
-          assumptions. Bed availability, payments, ambulance GPS, the ER board and quote submission are
-          simulated.
+          All hospitals, doctors, practitioners and prices shown are sample directory data. Prices are
+          assumptions until confirmed by the hospital.
         </p>
         <p>MedGrid gives information, not medical advice or diagnosis.</p>
       </div>

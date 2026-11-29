@@ -12,7 +12,7 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
     <div className="mx-auto max-w-md px-4 py-16 text-center">
       <h1 className="text-2xl font-semibold">This section didn't load</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        The rest of MedGrid still works. The SOS button is at the top of the page.
+        The rest of MedGrid still works. You can try again or return home.
       </p>
       <div className="mt-6 flex justify-center gap-2">
         <button

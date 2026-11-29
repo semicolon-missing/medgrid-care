@@ -9,9 +9,9 @@ Rehearse automatically: `npm run test:path` (first time: `npm run test:path:inst
 | 2 | Treatments | Open the first result | "Every treatment shows allopathy packages and AYUSH programs." |
 | 3 | Treatment detail | Point at the price and "Assumption" label | "Prices are itemized and labeled as assumptions." |
 | 4 | Compare | Show two packages side by side, click "Free quote here" | "Compare inclusions, exclusions and stay." |
-| 5 | Quote | Click "Fill demo details", then "Send request" | "A free quote in their language. Submission is simulated." |
-| 6 | Hospitals | Open any hospital | "Verification source and simulated bed availability." |
-| 7 | SOS (Person 3) | Tap SOS, answer intake, show ER card and ambulance | "Rules, not AI, decide red flags. Everything here is simulated." |
+| 5 | Quote | Click "Fill demo details", then "Send request" | "A free quote in their language." |
+| 6 | Hospitals | Open any hospital | "Verification source and hospital capacity." |
+| 7 | Synopsis | Open Synopsis | "One-page case summary prepared from consented records." |
 
 ## Screenshots for Person 1 (slide 6)
 Home search, Compare, Quote success, SOS ER card. Capture at 1280x800.

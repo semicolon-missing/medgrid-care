@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, BadgeCheck, Leaf, Search, Siren, Stethoscope } from "lucide-react";
+import { ArrowRight, BadgeCheck, Leaf, Plane, Search, Stethoscope } from "lucide-react";
 import courtyard from "@/assets/medgrid-courtyard.jpg";
 import { RouteError } from "@/components/medgrid/RouteError";
 import { PageShell } from "@/components/medgrid/ui";
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "MedGrid: verified hospitals and AYUSH care in India" },
       {
         property: "og:description",
-        content: "Search, compare and get a free quote for care in India, with an SOS button on every page. Demo data.",
+        content: "Search, compare and get a free quote for care in India.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -154,15 +154,14 @@ function HomePage() {
               </Link>
             </div>
           </div>
-          <div className="rounded-xl border-2 border-sos/30 bg-sos-soft p-5">
-            <Siren className="size-6 text-sos" aria-hidden />
-            <h2 className="mt-2 font-display text-2xl font-semibold">In an emergency</h2>
-            <p className="mt-2 text-sm text-foreground/80">
-              Press SOS at the top of any page. You will see the emergency number ({meta.emergency.number}) and the
-              best-fit emergency room straight away.
+          <div className="rounded-xl border bg-card p-5 shadow-card">
+            <Plane className="size-6 text-primary" aria-hidden />
+            <h2 className="mt-2 font-display text-2xl font-semibold">Plan your travel</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Review e-Medical and AYUSH visa guidance, recovery stays near your hospital, and airport transfers.
             </p>
-            <Link to="/sos" className="mt-4 inline-flex text-sm font-semibold text-sos underline underline-offset-4">
-              Open SOS
+            <Link to="/travel" className="mt-4 inline-flex text-sm font-semibold text-primary underline underline-offset-4">
+              Open travel help
             </Link>
           </div>
         </section>

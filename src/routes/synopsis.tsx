@@ -1,11 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { ShieldCheck, FileText, Building2, Printer, CheckCircle2, User } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ShieldCheck, FileText, Building2, Printer, CheckCircle2, User, LogIn } from "lucide-react";
 import { RouteError } from "@/components/medgrid/RouteError";
-import { SimulatedBadge } from "@/components/medgrid/labels";
-import { Card, PageShell, PageTitle } from "@/components/medgrid/ui";
+import { PageShell, PageTitle } from "@/components/medgrid/ui";
 import { Button } from "@/components/ui/button";
-import { data, getHospital, getTreatment, meta } from "@/data";
+import { getHospital, getTreatment } from "@/data";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 
@@ -28,23 +27,61 @@ export const Route = createFileRoute("/synopsis")({
   component: SynopsisPage,
 });
 
-function SynopsisPage() {
-  const [patient] = useState({
-    name: meta.demo.quotePrefill.name,
-    country: meta.demo.quotePrefill.country,
-    language: meta.demo.quotePrefill.language,
-  });
+interface PatientInfo {
+  name: string;
+  email?: string;
+  country: string;
+  language: string;
+}
 
-  const [treatmentId, setTreatmentId] = useState(meta.demo.quotePrefill.treatmentId || "trt_02");
-  const [hospitalId, setHospitalId] = useState("fac_01");
-  const [consented, setConsented] = useState(true);
+function SynopsisPage() {
+  const [patient, setPatient] = useState<PatientInfo | null>(null);
+  const [treatmentId] = useState("trt_02");
+  const [hospitalId] = useState("fac_01");
+  const [consented] = useState(true);
   const [shareTime, setShareTime] = useState<string>("2026-11-29T18:00:00Z");
   const [synopsisRef, setSynopsisRef] = useState("SYN-2026-8819");
   const [generating, setGenerating] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const [notes, setNotes] = useState(
+  const [notes] = useState(
     "Patient traveling for scheduled procedure. Pre-op bloodwork and diagnostic MRI attached. Ground-floor recovery room requested.",
   );
+
+  useEffect(() => {
+    const cached = localStorage.getItem("medgrid_patient");
+    if (cached) {
+      try {
+        const p = JSON.parse(cached) as Partial<PatientInfo>;
+        setPatient({
+          name: p.name || "Registered Patient",
+          email: p.email,
+          country: p.country || "Not specified",
+          language: p.language || "English",
+        });
+      } catch {
+        // ignore parse error
+      }
+    }
+    const token = localStorage.getItem("medgrid_token");
+    if (token) {
+      fetch(`${API_BASE}/auth/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((res) => {
+          const p = res?.patient ?? res;
+          if (p?.name) {
+            setPatient({
+              name: p.name,
+              email: p.email,
+              country: p.country || "Not specified",
+              language: p.language || "English",
+            });
+          }
+        })
+        .catch(() => {});
+    }
+  }, []);
 
   const treatment = getTreatment(treatmentId);
   const hospital = getHospital(hospitalId);
@@ -63,8 +100,8 @@ function SynopsisPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          patientName: patient.name,
-          country: patient.country,
+          patientName: patient?.name ?? "Guest Patient",
+          country: patient?.country ?? "Not specified",
           treatmentId,
           hospitalId,
           consentedRecords: consentedFiles.map((f) => f.name),
@@ -92,12 +129,7 @@ function SynopsisPage() {
         <PageTitle
           eyebrow="Synopsis Module"
           title="One-page hospital case summary"
-          intro={
-            <>
-              Prepared strictly from consented records before patient arrival.{" "}
-              <SimulatedBadge label="Demonstrated Prototype" />
-            </>
-          }
+          intro="Prepared strictly from consented records before patient arrival."
         />
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => window.print()} className="gap-1.5">
@@ -112,6 +144,15 @@ function SynopsisPage() {
       {statusMsg && (
         <div className="mt-4 rounded-lg border border-green-200 bg-green-50 px-4 py-2.5 text-sm text-green-800">
           {statusMsg}
+        </div>
+      )}
+
+      {!patient && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <span>Sign in to your patient account to populate this synopsis with your own profile details.</span>
+          <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold text-primary underline underline-offset-4">
+            <LogIn className="size-4" /> Sign in
+          </Link>
         </div>
       )}
 
@@ -147,11 +188,17 @@ function SynopsisPage() {
             </div>
             <dl className="mt-3 grid grid-cols-[100px_1fr] gap-1.5 text-sm">
               <dt className="text-muted-foreground">Full Name:</dt>
-              <dd className="font-semibold">{patient.name}</dd>
+              <dd className="font-semibold">{patient ? patient.name : "Not signed in"}</dd>
+              {patient?.email && (
+                <>
+                  <dt className="text-muted-foreground">Email:</dt>
+                  <dd className="truncate">{patient.email}</dd>
+                </>
+              )}
               <dt className="text-muted-foreground">Country:</dt>
-              <dd>{patient.country}</dd>
+              <dd>{patient ? patient.country : "—"}</dd>
               <dt className="text-muted-foreground">Language:</dt>
-              <dd>{patient.language}</dd>
+              <dd>{patient ? patient.language : "—"}</dd>
               <dt className="text-muted-foreground">Consent:</dt>
               <dd className="text-verified font-medium">Verified prior to transmission</dd>
             </dl>
@@ -168,8 +215,8 @@ function SynopsisPage() {
               <dd>{hospital?.city ?? "New Delhi"}</dd>
               <dt className="text-muted-foreground">Accreditation:</dt>
               <dd>{hospital?.accreditation ?? "JCI & NABH"}</dd>
-              <dt className="text-muted-foreground">ER Status:</dt>
-              <dd className="text-primary font-medium">{hospital?.bedsAvailable ?? 12} beds available (simulated)</dd>
+              <dt className="text-muted-foreground">Capacity:</dt>
+              <dd className="text-primary font-medium">{hospital?.bedsTotal ?? 600} inpatient beds</dd>
             </dl>
           </div>
         </div>
@@ -228,7 +275,7 @@ function SynopsisPage() {
                 <CheckCircle2 className="size-3.5 text-verified" /> Airport transfer coordinated with driver
               </li>
               <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-3.5 text-verified" /> Language interpreter assigned ({patient.language})
+                <CheckCircle2 className="size-3.5 text-verified" /> Language interpreter assigned ({patient?.language ?? "English"})
               </li>
             </ul>
           </div>

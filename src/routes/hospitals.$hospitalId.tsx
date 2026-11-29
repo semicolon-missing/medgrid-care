@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Check, MapPin, Siren } from "lucide-react";
 import { RouteError } from "@/components/medgrid/RouteError";
-import { BedsAvailable, Price, VerifiedBadge } from "@/components/medgrid/labels";
+import { Price, VerifiedBadge } from "@/components/medgrid/labels";
 import { Card, Chips, PageShell } from "@/components/medgrid/ui";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -22,7 +22,7 @@ export const Route = createFileRoute("/hospitals/$hospitalId")({
     const h = loaderData?.hospital;
     const title = h ? `${h.name}, ${h.city} | MedGrid` : "Hospital not found | MedGrid";
     const desc = h
-      ? `Verified status, bed availability, itemized packages and doctors at ${h.name} in ${h.city}.`
+      ? `Verified status, capacity, itemized packages and doctors at ${h.name} in ${h.city}.`
       : "This hospital is not in the MedGrid list.";
     return {
       meta: [
@@ -73,11 +73,14 @@ function HospitalDetail() {
       </header>
 
       <section className="grid gap-4 md:grid-cols-2">
-        <Card data-testid="hospital-beds">
-          <h2 className="font-display text-xl font-semibold">Beds right now</h2>
-          <div className="mt-3">
-            <BedsAvailable available={h.bedsAvailable} total={h.bedsTotal} />
-          </div>
+        <Card data-testid="hospital-capacity">
+          <h2 className="font-display text-xl font-semibold">Hospital capacity</h2>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Total inpatient beds: <strong className="text-foreground">{h.bedsTotal}</strong>
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Accreditation: <strong className="text-foreground">{h.accreditation}</strong>
+          </p>
         </Card>
         <Card>
           <h2 className="font-display text-xl font-semibold">Specialties</h2>
