@@ -1,241 +1,177 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState, useEffect } from "react";
-import { User, LogOut, FileText, Shield } from "lucide-react";
-import { PageShell, PageTitle, fieldClass } from "@/components/medgrid/ui";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { meta } from "@/data";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { LogOut } from "lucide-react";
+import { Card, Notice, PageShell, PageTitle, fieldClass } from "@/components/medgrid/ui";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { data, formatDate, getTreatment } from "@/data";
+import { api } from "@/lib/api";
+import { signOut, updatePatient, useSession } from "@/lib/session";
 
 export const Route = createFileRoute("/profile")({
-  head: () => ({
-    meta: [
-      { title: "My profile | MedGrid" },
-      { name: "description", content: "View and update your MedGrid patient profile." },
-    ],
-  }),
+  head: () => ({ meta: [{ title: "My account | MedGrid" }] }),
   component: ProfilePage,
 });
 
-interface Patient {
-  id: number;
-  name: string;
-  email: string;
-  country?: string;
-  language?: string;
-  created_at?: string;
-}
+const STATUS: Record<string, string> = {
+  records_requested: "Waiting for records",
+  quote_issued: "Free quote issued",
+  teleconsult_scheduled: "Teleconsultation booked",
+  suitable: "Doctor confirmed suitable",
+  second_opinion_offered: "Second opinion offered",
+  treated: "Treated · bill checked",
+};
 
 function ProfilePage() {
+  const session = useSession();
   const navigate = useNavigate();
-  const [patient, setPatient] = useState<Patient | null>(null);
-  const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({ name: "", country: "", language: "" });
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [fetchError, setFetchError] = useState<string | null>(null);
-
-  const token = typeof window !== "undefined" ? localStorage.getItem("medgrid_token") : null;
-
-  useEffect(() => {
-    if (!token) {
-      navigate({ to: "/login" });
-      return;
-    }
-    // Try API first, fall back to localStorage cache
-    fetch(`${API_BASE}/auth/me`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((r) => {
-        if (!r.ok) throw new Error("Unauthorized");
-        return r.json();
-      })
-      .then((data) => {
-        setPatient(data.patient ?? data);
-        setForm({
-          name: data.patient?.name ?? data.name ?? "",
-          country: data.patient?.country ?? data.country ?? "",
-          language: data.patient?.language ?? data.language ?? "",
-        });
-      })
-      .catch(() => {
-        // Fall back to cached data
-        const cached = localStorage.getItem("medgrid_patient");
-        if (cached) {
-          const p = JSON.parse(cached) as Patient;
-          setPatient(p);
-          setForm({ name: p.name ?? "", country: p.country ?? "", language: p.language ?? "" });
-          setFetchError("Showing cached profile (API unavailable).");
-        } else {
-          navigate({ to: "/login" });
-        }
-      });
-  }, [token, navigate]);
-
-  async function handleSave(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setSuccess(null);
-    setLoading(true);
-    try {
-      const res = await fetch(`${API_BASE}/auth/me`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(form),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        setError(json.error ?? "Update failed.");
-        return;
-      }
-      const updated = json.patient ?? json;
-      setPatient((p) => ({ ...(p as Patient), ...updated }));
-      localStorage.setItem("medgrid_patient", JSON.stringify({ ...patient, ...updated }));
-      setSuccess("Profile updated.");
-      setEditing(false);
-    } catch {
-      setError("Network error. Changes not saved.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function handleLogout() {
-    localStorage.removeItem("medgrid_token");
-    localStorage.removeItem("medgrid_patient");
-    window.dispatchEvent(new Event("medgrid-auth-change"));
-    navigate({ to: "/" });
-  }
-
-  if (!patient) {
+  if (session.role !== "patient") {
     return (
-      <PageShell className="max-w-lg">
-        <p className="text-center text-muted-foreground">Loading…</p>
+      <PageShell className="max-w-md">
+        <PageTitle title="My account" />
+        <Notice>
+          <Link to="/login" className="font-semibold underline">
+            Sign in
+          </Link>{" "}
+          or{" "}
+          <Link to="/register" className="font-semibold underline">
+            create an account
+          </Link>{" "}
+          to see your enquiries.
+        </Notice>
       </PageShell>
     );
   }
-
-  const initials = patient.name
-    .split(" ")
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-
   return (
-    <PageShell className="max-w-lg">
-      <PageTitle title="My profile" intro="Manage your MedGrid patient account." />
-
-      {fetchError && (
-        <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700">{fetchError}</p>
-      )}
-
-      {/* Avatar card */}
-      <div className="mb-6 flex items-center gap-4 rounded-xl border bg-muted/40 px-5 py-4">
-        <div className="grid size-14 place-items-center rounded-full bg-primary text-xl font-bold text-primary-foreground">
-          {initials}
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="truncate font-semibold">{patient.name}</p>
-          <p className="truncate text-sm text-muted-foreground">{patient.email}</p>
-          {patient.created_at && (
-            <p className="text-xs text-muted-foreground">
-              Joined {new Date(patient.created_at).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}
-            </p>
-          )}
-        </div>
-        <Badge variant="secondary" className="shrink-0">
-          <Shield className="mr-1 size-3" /> Patient
-        </Badge>
+    <PageShell>
+      <PageTitle eyebrow="My account" title={`Hello, ${session.patient.name.split(" ")[0]}`}>
+        <Button
+          variant="outline"
+          onClick={() => {
+            signOut();
+            navigate({ to: "/" });
+          }}
+        >
+          <LogOut className="size-4" /> Sign out
+        </Button>
+      </PageTitle>
+      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <MyEnquiries />
+        <ProfileForm />
       </div>
-
-      {!editing ? (
-        <div className="space-y-4">
-          <dl className="rounded-xl border divide-y">
-            {[
-              { label: "Full name", value: patient.name },
-              { label: "Email", value: patient.email },
-              { label: "Country", value: patient.country || "—" },
-              { label: "Language", value: patient.language || "—" },
-            ].map(({ label, value }) => (
-              <div key={label} className="flex items-baseline justify-between px-4 py-3">
-                <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
-                <dd className="text-sm font-semibold">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={() => setEditing(true)} variant="outline" size="sm">
-              <User className="mr-2 size-4" /> Edit profile
-            </Button>
-            <Link to="/quote-status" className="inline-flex">
-              <Button variant="outline" size="sm">
-                <FileText className="mr-2 size-4" /> My quotes
-              </Button>
-            </Link>
-            <Button onClick={handleLogout} variant="ghost" size="sm" className="text-destructive hover:text-destructive">
-              <LogOut className="mr-2 size-4" /> Sign out
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <form onSubmit={handleSave} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium">Full name</label>
-            <input
-              type="text"
-              className={fieldClass}
-              value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              required
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium">Country</label>
-            <select
-              className={fieldClass}
-              value={form.country}
-              onChange={(e) => setForm((f) => ({ ...f, country: e.target.value }))}
-            >
-              <option value="">— select —</option>
-              {meta.countries.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium">Preferred language</label>
-            <select
-              className={fieldClass}
-              value={form.language}
-              onChange={(e) => setForm((f) => ({ ...f, language: e.target.value }))}
-            >
-              {meta.languages.map((l) => (
-                <option key={l} value={l}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </div>
-          {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
-          {success && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">{success}</p>}
-          <div className="flex gap-2">
-            <Button type="submit" disabled={loading}>
-              {loading ? "Saving…" : "Save changes"}
-            </Button>
-            <Button type="button" variant="ghost" onClick={() => setEditing(false)}>
-              Cancel
-            </Button>
-          </div>
-        </form>
-      )}
     </PageShell>
+  );
+}
+
+function MyEnquiries() {
+  const q = useQuery({ queryKey: ["mine"], queryFn: api.myEnquiries });
+  return (
+    <Card>
+      <div className="flex items-center justify-between">
+        <h2 className="font-display text-xl font-semibold">My enquiries</h2>
+        <Link to="/quote" className={buttonVariants({ size: "sm" })}>
+          New free quote
+        </Link>
+      </div>
+      {q.isError && (
+        <Notice tone="error" className="mt-3">
+          {(q.error as Error).message}
+        </Notice>
+      )}
+      {q.data && q.data.enquiries.length === 0 && (
+        <p className="mt-3 text-sm text-muted-foreground">No enquiries yet.</p>
+      )}
+      <ul className="mt-3 divide-y">
+        {q.data?.enquiries.map((e) => (
+          <li
+            key={e.reference}
+            className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
+          >
+            <span>
+              <span className="font-mono font-semibold">{e.reference}</span> ·{" "}
+              {getTreatment(e.treatmentId)?.name}
+              <span className="block text-xs text-muted-foreground">
+                {STATUS[e.status]} · {formatDate(e.createdAt)}
+              </span>
+            </span>
+            <Link
+              to="/quote-status"
+              search={{ id: e.reference }}
+              className={buttonVariants({ size: "sm", variant: "outline" })}
+            >
+              Open
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+function ProfileForm() {
+  const session = useSession();
+  const p = session.role === "patient" ? session.patient : null;
+  const [form, setForm] = useState({
+    name: p?.name ?? "",
+    country: p?.country ?? "",
+    language: p?.language ?? "English",
+    phone: p?.phone ?? "",
+  });
+  const m = useMutation({
+    mutationFn: () => api.updateMe(form),
+    onSuccess: (r) => updatePatient(r.patient),
+  });
+  return (
+    <Card>
+      <h2 className="font-display text-xl font-semibold">Profile</h2>
+      <p className="text-sm text-muted-foreground">{p?.email}</p>
+      <form
+        className="mt-4 space-y-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          m.mutate();
+        }}
+      >
+        <input
+          aria-label="Name"
+          className={fieldClass}
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+        />
+        <select
+          aria-label="Country"
+          className={fieldClass}
+          value={form.country}
+          onChange={(e) => setForm({ ...form, country: e.target.value })}
+        >
+          <option value="">Country…</option>
+          {data.meta.countries.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+        <select
+          aria-label="Language"
+          className={fieldClass}
+          value={form.language}
+          onChange={(e) => setForm({ ...form, language: e.target.value })}
+        >
+          {data.meta.languages.map((l) => (
+            <option key={l}>{l}</option>
+          ))}
+        </select>
+        <input
+          aria-label="Phone"
+          className={fieldClass}
+          value={form.phone}
+          onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          placeholder="Phone"
+        />
+        {m.isSuccess && <Notice tone="ok">Saved.</Notice>}
+        {m.isError && <Notice tone="error">{(m.error as Error).message}</Notice>}
+        <Button type="submit" disabled={m.isPending}>
+          Save
+        </Button>
+      </form>
+    </Card>
   );
 }

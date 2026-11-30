@@ -1,14 +1,24 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
-import { RouteError } from "@/components/medgrid/RouteError";
-import { AssumptionLabel, Price } from "@/components/medgrid/labels";
-import { Card, PageShell, PageTitle, fieldClass } from "@/components/medgrid/ui";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { FileCheck2, ShieldCheck, ShieldX } from "lucide-react";
+import type { InquiryDecision } from "@shared/types";
+import { Price } from "@/components/medgrid/labels";
+import { Card, Notice, PageShell, PageTitle, fieldClass } from "@/components/medgrid/ui";
 import { Button } from "@/components/ui/button";
-import { data, formatUSD, getHospital, getPackage, getTreatment, meta, packagesForTreatment } from "@/data";
-import { quoteRequestSchema } from "@/data/schema";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
+import { RulesTrace } from "@/components/medgrid/RulesTrace";
+import {
+  data,
+  facilityOfProgram,
+  formatUSD,
+  getFacility,
+  getPackage,
+  getProgram,
+  getTreatment,
+  packagesForTreatment,
+  programsForTreatment,
+} from "@/data";
+import { api, ApiError } from "@/lib/api";
+import { useSession } from "@/lib/session";
 
 type Search = { treatment?: string | undefined; package?: string | undefined };
 
@@ -17,17 +27,7 @@ export const Route = createFileRoute("/quote")({
     treatment: typeof s["treatment"] === "string" ? s["treatment"] : undefined,
     package: typeof s["package"] === "string" ? s["package"] : undefined,
   }),
-  head: () => ({
-    meta: [
-      { title: "Free quote | MedGrid" },
-      { name: "description", content: "Request a free quote in your language." },
-      { property: "og:title", content: "Free quote | MedGrid" },
-      { property: "og:description", content: "Request a free quote in your language." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  errorComponent: RouteError,
+  head: () => ({ meta: [{ title: "Free quote | MedGrid" }] }),
   component: QuotePage,
 });
 
@@ -35,246 +35,365 @@ type Errors = Partial<Record<string, string>>;
 
 function QuotePage() {
   const search = Route.useSearch();
+  const navigate = useNavigate();
+  const session = useSession();
   const [form, setForm] = useState({
     name: "",
+    email: "",
     country: "",
     language: "",
     treatmentId: search.treatment && getTreatment(search.treatment) ? search.treatment : "",
-    packageId: search.package && getPackage(search.package) ? search.package : "",
+    packageId:
+      search.package && (getPackage(search.package) || getProgram(search.package))
+        ? search.package
+        : "",
+    arrivalCode: data.meta.arrivalPoints[0]!.code,
     message: "",
   });
-  const [consentGiven, setConsentGiven] = useState(true);
-  const [recordsStatus, setRecordsStatus] = useState<"complete" | "incomplete">("complete");
+  const [records, setRecords] = useState<string[]>([]);
+  const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
-  const [ref, setRef] = useState<string | null>(null);
+  const [blocked, setBlocked] = useState<InquiryDecision | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const set = (k: keyof typeof form, v: string) =>
-    setForm((f) => ({ ...f, [k]: v, ...(k === "treatmentId" ? { packageId: "" } : {}) }));
+  useEffect(() => {
+    if (session.role === "patient") {
+      const p = session.patient;
+      setForm((f) => ({
+        ...f,
+        name: f.name || p.name,
+        email: f.email || p.email,
+        country: f.country || (data.meta.countries.includes(p.country) ? p.country : ""),
+        language: f.language || (data.meta.languages.includes(p.language) ? p.language : ""),
+      }));
+    }
+  }, [session]);
 
-  const pkgs = form.treatmentId ? packagesForTreatment(form.treatmentId) : [];
+  const treatment = form.treatmentId ? getTreatment(form.treatmentId) : undefined;
+  const isAllopathy = treatment?.system === "allopathy";
+  const options = !treatment
+    ? []
+    : isAllopathy
+      ? packagesForTreatment(treatment.id)
+      : programsForTreatment(treatment.id);
   const pkg = form.packageId ? getPackage(form.packageId) : undefined;
+  const prog = form.packageId ? getProgram(form.packageId) : undefined;
+  const selectedProvider = pkg
+    ? getFacility(pkg.facilityId)
+    : prog
+      ? facilityOfProgram(prog.id)
+      : undefined;
+
+  const set = (k: keyof typeof form, v: string) => {
+    setForm((f) => ({ ...f, [k]: v, ...(k === "treatmentId" ? { packageId: "" } : {}) }));
+    if (k === "treatmentId") setRecords([]);
+    setBlocked(null);
+  };
 
   function prefill() {
-    const p = meta.demo.quotePrefill;
-    setForm({ ...p, packageId: p.packageId ?? "", message: p.message ?? "" });
-    setConsentGiven(true);
-    setRecordsStatus("complete");
+    const p = data.meta.demo.quotePrefill;
+    const t = getTreatment(p.treatmentId)!;
+    setForm({
+      name: p.name,
+      email: "",
+      country: p.country,
+      language: p.language,
+      treatmentId: p.treatmentId,
+      packageId: p.packageId ?? "",
+      arrivalCode: p.arrivalCode,
+      message: p.message ?? "",
+    });
+    setRecords([...t.requiredRecords]);
+    setConsent(true);
     setErrors({});
+    setBlocked(null);
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const errs: Errors = {};
-
-    if (!consentGiven) {
-      errs.consent = "Consent is required: no record can be shared without prior patient consent (T5 safeguard).";
-    }
-
-    if (recordsStatus === "incomplete") {
-      errs.records = "Missing files requested: please upload prior diagnostic scans or history before a free quote can be issued (T6 safeguard).";
-    }
-
-    const r = quoteRequestSchema.safeParse({
-      ...form,
-      packageId: form.packageId || undefined,
-      message: form.message || undefined,
-      consentGiven,
-      recordsStatus,
-      simulated: true,
-    });
-    if (!r.success) {
-      r.error.issues.forEach((i) => (errs[String(i.path[0])] ??= i.message));
-    }
-
-    if (Object.keys(errs).length > 0) {
-      setErrors(errs);
-      return;
-    }
-
     setErrors({});
     setSubmitError(null);
+    setBlocked(null);
     setSubmitting(true);
-
     try {
-      const res = await fetch(`${API_BASE}/quotes`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          packageId: form.packageId || undefined,
-          message: form.message || undefined,
-          consentGiven,
-          recordsStatus,
-          simulated: true,
-        }),
+      const view = await api.createEnquiry({
+        ...form,
+        email: form.email || undefined,
+        packageId: form.packageId || null,
+        message: form.message || null,
+        consentGiven: consent,
+        recordsProvided: records,
       });
-
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+      navigate({ to: "/quote-status", search: { id: view.reference } });
+    } catch (err) {
+      if (err instanceof ApiError && err.body["decision"]) {
+        setBlocked(err.body["decision"] as InquiryDecision);
+      } else if (err instanceof ApiError && err.body["fields"]) {
+        setErrors(err.body["fields"] as Errors);
+      } else {
+        setSubmitError(err instanceof Error ? err.message : "Could not send the request.");
       }
-
-      const json = await res.json();
-      setRef(json.quoteId || json.id || `MG-${Math.floor(100000 + Math.random() * 900000)}`);
-    } catch {
-      setSubmitError("Could not reach server — please try again or contact support.");
-      // Fallback: still show success with a local reference
-      setRef(`MG-${Math.floor(100000 + Math.random() * 900000)}`);
     } finally {
       setSubmitting(false);
     }
   }
 
-  if (ref) {
-    const t = getTreatment(form.treatmentId);
-    return (
-      <PageShell>
-        <Card className="mx-auto max-w-xl text-center" data-testid="quote-success">
-          <CheckCircle2 className="mx-auto size-12 text-primary" aria-hidden />
-          <h1 className="mt-3 font-display text-3xl font-semibold">Request received</h1>
-          {submitError && (
-            <p className="mt-2 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
-              {submitError}
-            </p>
-          )}
-          <p className="mt-2 text-muted-foreground">
-            Reference <strong className="text-foreground">{ref}</strong>. A care coordinator would reply in{" "}
-            {form.language} about {t?.name ?? "your treatment"}
-            {pkg ? ` (${formatUSD(pkg.priceUSD)}, an assumption)` : ""}.
-          </p>
-          <div className="mt-6 flex flex-col items-center gap-3">
-            <Link
-              to="/quote-status"
-              search={{ id: ref }}
-              className="inline-flex items-center gap-1 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-            >
-              Track your quote →
-            </Link>
-            <div className="flex justify-center gap-3">
-              <Link to="/treatments" className="text-primary underline">Browse treatments</Link>
-              <button type="button" className="text-primary underline" onClick={() => setRef(null)}>
-                Edit request
-              </button>
-            </div>
-          </div>
-        </Card>
-      </PageShell>
-    );
-  }
-
   const err = (k: string) =>
-    errors[k] ? <p className="mt-1 text-sm text-destructive" role="alert">{errors[k]}</p> : null;
+    errors[k] ? (
+      <p className="mt-1 text-sm text-destructive" role="alert">
+        {errors[k]}
+      </p>
+    ) : null;
 
   return (
     <PageShell>
       <PageTitle
-        eyebrow="Free quote"
-        title="Get a quote in your language"
-        intro="No payment, no obligation."
-      />
-      <div className="grid gap-6 md:grid-cols-[1fr_320px]">
+        eyebrow="Quotes"
+        title="Get a free quote in your language"
+        intro="No payment and no obligation. Consent comes before any record is shared."
+      >
+        <Link
+          to="/quote-status"
+          className="text-sm font-semibold text-primary underline underline-offset-4"
+        >
+          Already sent one? Track it
+        </Link>
+      </PageTitle>
+      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Card>
-          <form onSubmit={submit} noValidate className="grid gap-4" data-testid="quote-form">
-            <div>
-              <label htmlFor="q-name" className="mb-1 block text-sm font-medium">Your name</label>
-              <input id="q-name" className={fieldClass} maxLength={100} value={form.name} onChange={(e) => set("name", e.target.value)} />
-              {err("name")}
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="q-country" className="mb-1 block text-sm font-medium">Country</label>
-                <select id="q-country" className={fieldClass} value={form.country} onChange={(e) => set("country", e.target.value)}>
-                  <option value="">Choose…</option>
-                  {meta.countries.map((c) => <option key={c}>{c}</option>)}
-                </select>
-                {err("country")}
+          <form onSubmit={submit} noValidate className="grid gap-5" data-testid="quote-form">
+            <fieldset className="grid gap-4">
+              <legend className="mb-1 font-display text-lg font-semibold">1. About you</legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="q-name" className="mb-1 block text-sm font-medium">
+                    Your name
+                  </label>
+                  <input
+                    id="q-name"
+                    className={fieldClass}
+                    maxLength={100}
+                    value={form.name}
+                    onChange={(e) => set("name", e.target.value)}
+                  />
+                  {err("name")}
+                </div>
+                <div>
+                  <label htmlFor="q-email" className="mb-1 block text-sm font-medium">
+                    Email (optional)
+                  </label>
+                  <input
+                    id="q-email"
+                    type="email"
+                    className={fieldClass}
+                    value={form.email}
+                    onChange={(e) => set("email", e.target.value)}
+                  />
+                  {err("email")}
+                </div>
+                <div>
+                  <label htmlFor="q-country" className="mb-1 block text-sm font-medium">
+                    Country
+                  </label>
+                  <select
+                    id="q-country"
+                    className={fieldClass}
+                    value={form.country}
+                    onChange={(e) => set("country", e.target.value)}
+                  >
+                    <option value="">Choose…</option>
+                    {data.meta.countries.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                  {err("country")}
+                </div>
+                <div>
+                  <label htmlFor="q-language" className="mb-1 block text-sm font-medium">
+                    Quote language
+                  </label>
+                  <select
+                    id="q-language"
+                    className={fieldClass}
+                    value={form.language}
+                    onChange={(e) => set("language", e.target.value)}
+                  >
+                    <option value="">Choose…</option>
+                    {data.meta.languages.map((l) => (
+                      <option key={l}>{l}</option>
+                    ))}
+                  </select>
+                  {err("language")}
+                </div>
               </div>
-              <div>
-                <label htmlFor="q-language" className="mb-1 block text-sm font-medium">Reply language</label>
-                <select id="q-language" className={fieldClass} value={form.language} onChange={(e) => set("language", e.target.value)}>
-                  <option value="">Choose…</option>
-                  {meta.languages.map((l) => <option key={l}>{l}</option>)}
-                </select>
-                {err("language")}
-              </div>
-            </div>
-            <div>
-              <label htmlFor="q-treatment" className="mb-1 block text-sm font-medium">Treatment</label>
-              <select id="q-treatment" className={fieldClass} value={form.treatmentId} onChange={(e) => set("treatmentId", e.target.value)}>
-                <option value="">Choose…</option>
-                {data.treatments.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-              </select>
-              {err("treatmentId")}
-            </div>
-            {pkgs.length > 0 && (
-              <div>
-                <label htmlFor="q-package" className="mb-1 block text-sm font-medium">Package (optional)</label>
-                <select id="q-package" className={fieldClass} value={form.packageId} onChange={(e) => set("packageId", e.target.value)}>
-                  <option value="">No preference</option>
-                  {pkgs.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {getHospital(p.hospitalId)?.name ?? p.hospitalId} · {formatUSD(p.priceUSD)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-            <div>
-              <label htmlFor="q-message" className="mb-1 block text-sm font-medium">Anything we should know? (optional)</label>
-              <textarea
-                id="q-message"
-                rows={3}
-                maxLength={1000}
-                className={`${fieldClass} h-auto py-2`}
-                value={form.message}
-                onChange={(e) => set("message", e.target.value)}
-              />
-              {err("message")}
-            </div>
+            </fieldset>
 
-            <div className="rounded-lg border bg-muted/30 p-3 space-y-3">
+            <fieldset className="grid gap-4">
+              <legend className="mb-1 font-display text-lg font-semibold">2. Treatment</legend>
               <div>
-                <label htmlFor="q-records" className="mb-1 block text-sm font-medium">
-                  Medical records completeness
+                <label htmlFor="q-treatment" className="mb-1 block text-sm font-medium">
+                  Treatment or programme
                 </label>
                 <select
-                  id="q-records"
-                  data-testid="records-status"
+                  id="q-treatment"
                   className={fieldClass}
-                  value={recordsStatus}
-                  onChange={(e) => setRecordsStatus(e.target.value as "complete" | "incomplete")}
+                  value={form.treatmentId}
+                  onChange={(e) => set("treatmentId", e.target.value)}
                 >
-                  <option value="complete">Complete medical records attached (scans + report)</option>
-                  <option value="incomplete">Incomplete records (missing diagnostic scans)</option>
+                  <option value="">Choose…</option>
+                  <optgroup label="Allopathy">
+                    {data.treatments
+                      .filter((t) => t.system === "allopathy")
+                      .map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                  </optgroup>
+                  <optgroup label="AYUSH">
+                    {data.treatments
+                      .filter((t) => t.system !== "allopathy")
+                      .map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                  </optgroup>
                 </select>
-                {err("records")}
+                {err("treatmentId")}
               </div>
-
-              <div className="pt-1">
-                <label className="flex items-start gap-2 text-sm cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    id="q-consent"
-                    data-testid="quote-consent"
-                    checked={consentGiven}
-                    onChange={(e) => setConsentGiven(e.target.checked)}
-                    className="mt-1 size-4 rounded border-gray-300 text-primary"
-                  />
-                  <span>
-                    I give explicit prior consent to share these records with receiving hospitals (Key Safeguard: No record shared without prior consent).
-                  </span>
+              {options.length > 0 && (
+                <div>
+                  <label htmlFor="q-package" className="mb-1 block text-sm font-medium">
+                    {isAllopathy ? "Hospital package" : "Programme"}
+                  </label>
+                  <select
+                    id="q-package"
+                    className={fieldClass}
+                    value={form.packageId}
+                    onChange={(e) => set("packageId", e.target.value)}
+                  >
+                    <option value="">
+                      {isAllopathy ? "Match me: route to the top-scored hospital" : "Any programme"}
+                    </option>
+                    {options.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {"facilityId" in p
+                          ? getFacility(p.facilityId)?.name
+                          : (p as { name: string }).name}{" "}
+                        · {formatUSD(p.priceUSD)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="q-arrival" className="mb-1 block text-sm font-medium">
+                    Arrival airport
+                  </label>
+                  <select
+                    id="q-arrival"
+                    className={fieldClass}
+                    value={form.arrivalCode}
+                    onChange={(e) => set("arrivalCode", e.target.value)}
+                  >
+                    {data.meta.arrivalPoints.map((a) => (
+                      <option key={a.code} value={a.code}>
+                        {a.code} · {a.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label htmlFor="q-message" className="mb-1 block text-sm font-medium">
+                  Anything the hospital should know? (optional)
                 </label>
-                {err("consent")}
+                <textarea
+                  id="q-message"
+                  rows={3}
+                  maxLength={1000}
+                  className={`${fieldClass} h-auto py-2`}
+                  value={form.message}
+                  onChange={(e) => set("message", e.target.value)}
+                />
               </div>
-            </div>
+            </fieldset>
 
-            <div className="flex flex-wrap gap-3">
-              {submitError && !ref && (
-                <p className="w-full rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
-                  {submitError}
+            <fieldset className="grid gap-3 rounded-xl border bg-muted/30 p-4">
+              <legend className="px-1 font-display text-lg font-semibold">
+                3. Records and consent
+              </legend>
+              {treatment ? (
+                <div>
+                  <p className="flex items-center gap-1.5 text-sm font-medium">
+                    <FileCheck2 className="size-4 text-primary" aria-hidden /> Tick the records you
+                    have ready to share
+                  </p>
+                  <ul className="mt-2 grid gap-1.5" data-testid="records-checklist">
+                    {treatment.requiredRecords.map((r) => (
+                      <li key={r}>
+                        <label className="flex cursor-pointer items-start gap-2 text-sm">
+                          <input
+                            type="checkbox"
+                            className="mt-0.5 size-4 accent-primary"
+                            checked={records.includes(r)}
+                            onChange={(e) => {
+                              setRecords((rs) =>
+                                e.target.checked ? [...rs, r] : rs.filter((x) => x !== r),
+                              );
+                              setBlocked(null);
+                            }}
+                          />
+                          {r}
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Prototype: only the record names are stored, not the files. If something is
+                    missing, MedGrid asks for it before a quote is issued.
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Choose a treatment to see which records are needed.
                 </p>
               )}
+              <label className="mt-1 flex cursor-pointer select-none items-start gap-2 rounded-lg border bg-background p-3 text-sm">
+                <input
+                  type="checkbox"
+                  id="q-consent"
+                  data-testid="quote-consent"
+                  checked={consent}
+                  onChange={(e) => {
+                    setConsent(e.target.checked);
+                    setBlocked(null);
+                  }}
+                  className="mt-0.5 size-4 accent-primary"
+                />
+                <span>
+                  <strong>I consent</strong> to MedGrid sharing the records listed above with the
+                  matched hospital or AYUSH centre so it can prepare my quote. I understand every
+                  share is logged.
+                </span>
+              </label>
+            </fieldset>
+
+            {blocked && (
+              <Notice tone="error" className="space-y-2">
+                <p className="flex items-center gap-2 font-semibold" data-testid="consent-blocked">
+                  <ShieldX className="size-4" aria-hidden /> No record was shared.
+                </p>
+                <p>Consent is required before any record is shared. Nothing was stored.</p>
+                <RulesTrace steps={blocked.steps} />
+              </Notice>
+            )}
+            {submitError && <Notice tone="error">{submitError}</Notice>}
+
+            <div className="flex flex-wrap gap-3">
               <Button type="submit" data-testid="quote-submit" disabled={submitting}>
                 {submitting ? "Sending…" : "Send request"}
               </Button>
@@ -284,20 +403,44 @@ function QuotePage() {
             </div>
           </form>
         </Card>
-        <aside>
+
+        <aside className="space-y-4">
           <Card>
             <h2 className="font-display text-lg font-semibold">Your selection</h2>
-            {pkg ? (
-              <div className="mt-3 space-y-2">
-                <p className="text-sm">{getTreatment(pkg.treatmentId)?.name}</p>
-                <p className="text-sm text-muted-foreground">{getHospital(pkg.hospitalId)?.name}</p>
-                <Price usd={pkg.priceUSD} />
-                <AssumptionLabel />
-                <p className="text-sm text-muted-foreground">{pkg.stayDays} days stay</p>
+            {treatment ? (
+              <div className="mt-3 space-y-2 text-sm">
+                <p className="font-medium">{treatment.name}</p>
+                {selectedProvider ? (
+                  <p className="text-muted-foreground">
+                    {selectedProvider.name}, {selectedProvider.city}
+                  </p>
+                ) : isAllopathy ? (
+                  <p className="text-muted-foreground">Hospital: matched by score on submit</p>
+                ) : null}
+                {(pkg || prog) && <Price usd={(pkg ?? prog)!.priceUSD} />}
+                <p className="text-muted-foreground">
+                  {records.length} of {treatment.requiredRecords.length} records ticked
+                </p>
               </div>
             ) : (
-              <p className="mt-2 text-sm text-muted-foreground">Pick a treatment and package to see the price here.</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Pick a treatment to see the price here.
+              </p>
             )}
+          </Card>
+          <Card className="bg-secondary/40">
+            <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
+              <ShieldCheck className="size-5 text-primary" aria-hidden /> What happens next
+            </h2>
+            <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-muted-foreground">
+              <li>Rule R1: no consent, no sharing. Nothing is stored.</li>
+              <li>Rule R2: if records are missing, we ask for them.</li>
+              <li>Rule R3: records complete, so a free quote is issued in your language.</li>
+              <li>
+                A doctor confirms suitability after a teleconsultation. The software never decides
+                this.
+              </li>
+            </ol>
           </Card>
         </aside>
       </div>

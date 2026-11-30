@@ -1,3 +1,8 @@
-server/data/
-dist/
-node_modules/
+node_modules
+dist
+server/data
+.git
+test-results
+playwright-report
+*.docx
+*.pdf

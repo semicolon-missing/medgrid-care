@@ -183,3 +183,23 @@
     box-shadow: 0 0 0 14px oklch(0.56 0.22 27 / 0);
   }
 }
+
+/* Printing: the synopsis is a one-page document for the receiving hospital. */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .print-page {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    font-size: 11px;
+  }
+}

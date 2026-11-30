@@ -1,180 +1,144 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { User, ShieldCheck } from "lucide-react";
-import { PageShell, PageTitle, fieldClass } from "@/components/medgrid/ui";
+import { ShieldCheck, User } from "lucide-react";
+import { Notice, PageShell, PageTitle, fieldClass } from "@/components/medgrid/ui";
 import { Button } from "@/components/ui/button";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
-const DEMO_EMPLOYEE_PASSWORD = "medgrid2024";
+import { api } from "@/lib/api";
+import { signInPatient, signInStaff } from "@/lib/session";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({
-    meta: [
-      { title: "Sign in | MedGrid" },
-      { name: "description", content: "Sign in to your MedGrid patient or employee account." },
-    ],
+  validateSearch: (s: Record<string, unknown>): { as?: "staff" | undefined } => ({
+    as: s["as"] === "staff" ? "staff" : undefined,
   }),
+  head: () => ({ meta: [{ title: "Sign in | MedGrid" }] }),
   component: LoginPage,
 });
 
 function LoginPage() {
+  const { as } = Route.useSearch();
   const navigate = useNavigate();
-  const [loginType, setLoginType] = useState<"patient" | "employee">("patient");
-  const [form, setForm] = useState({ email: "", password: "" });
-  const [employeePassword, setEmployeePassword] = useState("");
+  const [tab, setTab] = useState<"patient" | "staff">(as === "staff" ? "staff" : "patient");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [staffName, setStaffName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
-
-  async function handlePatientSubmit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!form.email || !form.password) {
-      setError("Email and password are required.");
-      return;
-    }
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        setError(json.error ?? "Login failed.");
-        return;
+      if (tab === "patient") {
+        const r = await api.login(email, password);
+        signInPatient(r.token, r.patient);
+        navigate({ to: "/profile" });
+      } else {
+        const r = await api.staffLogin(staffName, password);
+        signInStaff(r.token, r.name);
+        navigate({ to: "/admin" });
       }
-      localStorage.removeItem("medgrid_employee");
-      localStorage.setItem("medgrid_token", json.token);
-      localStorage.setItem("medgrid_patient", JSON.stringify(json.patient));
-      window.dispatchEvent(new Event("medgrid-auth-change"));
-      navigate({ to: "/profile" });
-    } catch {
-      setError("Network error. Please try again.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Sign-in failed");
     } finally {
       setLoading(false);
     }
   }
 
-  function handleEmployeeSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    if (employeePassword === DEMO_EMPLOYEE_PASSWORD) {
-      localStorage.removeItem("medgrid_token");
-      localStorage.removeItem("medgrid_patient");
-      localStorage.setItem("medgrid_employee", "true");
-      window.dispatchEvent(new Event("medgrid-auth-change"));
-      navigate({ to: "/admin" });
-    } else {
-      setError("Incorrect employee password.");
-    }
-  }
-
   return (
     <PageShell className="max-w-md">
-      <PageTitle title="Sign in" intro="Choose patient or employee access to continue." />
-
+      <PageTitle
+        title="Sign in"
+        intro="Patients track their enquiries. Care coordinators manage cases in the coordinator console."
+      />
       <div className="mb-6 grid grid-cols-2 gap-2 rounded-xl border bg-muted/40 p-1" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={loginType === "patient"}
-          onClick={() => {
-            setLoginType("patient");
-            setError(null);
-          }}
-          className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-            loginType === "patient"
-              ? "bg-background text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <User className="size-4" />
-          Patient
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={loginType === "employee"}
-          onClick={() => {
-            setLoginType("employee");
-            setError(null);
-          }}
-          className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-            loginType === "employee"
-              ? "bg-background text-foreground shadow-sm"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <ShieldCheck className="size-4" />
-          Employee
-        </button>
+        {(["patient", "staff"] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={tab === t}
+            onClick={() => {
+              setTab(t);
+              setError(null);
+              setPassword("");
+            }}
+            className={cn(
+              "flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium",
+              tab === t ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {t === "patient" ? <User className="size-4" /> : <ShieldCheck className="size-4" />}
+            {t === "patient" ? "Patient" : "Coordinator"}
+          </button>
+        ))}
       </div>
-
-      {loginType === "patient" ? (
-        <>
-          <form onSubmit={handlePatientSubmit} className="space-y-4">
-            <div>
-              <label className="mb-1 block text-sm font-medium">Email</label>
-              <input
-                type="email"
-                className={fieldClass}
-                value={form.email}
-                onChange={(e) => set("email", e.target.value)}
-                autoComplete="email"
-                required
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium">Password</label>
-              <input
-                type="password"
-                className={fieldClass}
-                value={form.password}
-                onChange={(e) => set("password", e.target.value)}
-                autoComplete="current-password"
-                required
-              />
-            </div>
-            {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Signing in…" : "Sign in as patient"}
-            </Button>
-          </form>
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            Don't have an account?{" "}
-            <Link to="/register" className="font-medium text-primary underline-offset-4 hover:underline">
-              Register
-            </Link>
-          </p>
-        </>
-      ) : (
-        <form onSubmit={handleEmployeeSubmit} className="space-y-4">
+      <form onSubmit={submit} className="space-y-4">
+        {tab === "patient" ? (
           <div>
-            <label htmlFor="employee-pw" className="mb-1 block text-sm font-medium">
-              Employee password
+            <label htmlFor="email" className="mb-1 block text-sm font-medium">
+              Email
             </label>
             <input
-              id="employee-pw"
-              type="password"
+              id="email"
+              type="email"
               className={fieldClass}
-              value={employeePassword}
-              onChange={(e) => {
-                setEmployeePassword(e.target.value);
-                setError(null);
-              }}
-              autoComplete="current-password"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
               required
             />
           </div>
-          {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
-          <Button type="submit" className="w-full">
-            Sign in as employee
-          </Button>
-          <p className="text-center text-xs text-muted-foreground">Demo employee password: {DEMO_EMPLOYEE_PASSWORD}</p>
-        </form>
+        ) : (
+          <div>
+            <label htmlFor="staff-name" className="mb-1 block text-sm font-medium">
+              Your name (shown in the audit log)
+            </label>
+            <input
+              id="staff-name"
+              className={fieldClass}
+              value={staffName}
+              onChange={(e) => setStaffName(e.target.value)}
+              placeholder="e.g. Priya, care coordinator"
+            />
+          </div>
+        )}
+        <div>
+          <label htmlFor="password" className="mb-1 block text-sm font-medium">
+            {tab === "patient" ? "Password" : "Coordinator password"}
+          </label>
+          <input
+            id="password"
+            type="password"
+            className={fieldClass}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+          />
+        </div>
+        {error && <Notice tone="error">{error}</Notice>}
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading ? "Signing in…" : tab === "patient" ? "Sign in" : "Open coordinator console"}
+        </Button>
+        {tab === "staff" && (
+          <p className="text-center text-xs text-muted-foreground">
+            Demo deployments use the password set in <code>STAFF_PASSWORD</code> (default{" "}
+            <code>medgrid2024</code>).
+          </p>
+        )}
+      </form>
+      {tab === "patient" && (
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          New here?{" "}
+          <Link
+            to="/register"
+            className="font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Create an account
+          </Link>
+        </p>
       )}
     </PageShell>
   );

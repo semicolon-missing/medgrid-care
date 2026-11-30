@@ -1,107 +1,128 @@
-import { Router, Request, Response, NextFunction } from "express";
-import { db } from "../db";
+import { Router } from "express";
+import { db, nowIso } from "../db";
+import { requireRole, type AuthedRequest } from "../auth";
+import { auditFor, logAudit, toAuditEntry } from "../audit";
+import { getCatalog } from "../catalog";
+import { seed } from "../seed";
+import {
+  coordinatorReply,
+  getEnquiry,
+  HttpError,
+  listEnquiries,
+  measures,
+  recordDoctorDecision,
+  recordFinalBill,
+  scheduleTeleconsult,
+  type Actor,
+} from "../enquiries";
+import { CAPACITY_BANDS } from "../../shared/types";
 
+/** Coordinator console: the platform team that reviews enquiries and keeps data fresh. */
 const router = Router();
+router.use(requireRole("staff"));
+const staff = (req: AuthedRequest): Actor => ({ name: req.auth!.name, role: "staff" });
 
-const ADMIN_KEY = "medgrid-admin-2024";
-
-// Auth middleware
-function requireAdminKey(req: Request, res: Response, next: NextFunction) {
-  if (req.headers["x-admin-key"] !== ADMIN_KEY) {
-    return res.status(401).json({ error: "Unauthorized: missing or invalid x-admin-key" });
-  }
-  next();
-}
-
-router.use(requireAdminKey);
-
-// GET /api/admin/quotes — list all quotes, most recent first, with treatment name
-router.get("/quotes", (_req, res) => {
-  const rows = db.prepare(`
-    SELECT q.*, t.name AS treatment_name
-    FROM quotes q
-    LEFT JOIN treatments t ON t.id = q.treatment_id
-    ORDER BY q.created_at DESC
-  `).all();
-  res.json({ count: rows.length, quotes: rows });
+router.get("/enquiries", (_req, res) => {
+  res.json({ enquiries: listEnquiries() });
 });
 
-// GET /api/admin/quotes/:id — single quote with full details
-router.get("/quotes/:id", (req, res) => {
-  const row = db.prepare(`
-    SELECT q.*, t.name AS treatment_name
-    FROM quotes q
-    LEFT JOIN treatments t ON t.id = q.treatment_id
-    WHERE q.id = ?
-  `).get(req.params.id);
-  if (!row) return res.status(404).json({ error: "Quote not found" });
-  res.json(row);
+router.get("/enquiries/:reference", (req, res) => {
+  const e = getEnquiry(String(req.params["reference"]));
+  const synIds = (
+    db.prepare("SELECT id FROM synopses WHERE enquiry_reference = ?").all(e.reference) as {
+      id: string;
+    }[]
+  ).map((r) => r.id);
+  res.json({ enquiry: e, audit: auditFor([e.reference, ...synIds]) });
 });
 
-// POST /api/admin/quotes/:id/reply — admin sends a reply
-router.post("/quotes/:id/reply", (req, res) => {
-  const { adminReply, adminName, status } = req.body;
-
-  if (!adminReply || typeof adminReply !== "string" || adminReply.trim() === "") {
-    return res.status(400).json({ error: "adminReply must be a non-empty string" });
-  }
-
-  const existing = db.prepare("SELECT * FROM quotes WHERE id = ?").get(req.params.id) as any;
-  if (!existing) return res.status(404).json({ error: "Quote not found" });
-
-  const resolvedStatus = status || existing.status;
-  const resolvedAdminName = adminName?.trim() || "Admin";
-
-  try {
-    db.exec("BEGIN TRANSACTION;");
-
-    db.prepare(`
-      UPDATE quotes
-      SET admin_reply = ?, admin_replied_at = datetime('now'), admin_name = ?, status = ?
-      WHERE id = ?
-    `).run(adminReply.trim(), resolvedAdminName, resolvedStatus, req.params.id);
-
-    db.prepare(`
-      INSERT INTO consent_audit_log (entity_type, entity_id, patient_name, action, consent_details)
-      VALUES (?, ?, ?, ?, ?)
-    `).run(
-      "quote_reply",
-      req.params.id,
-      existing.name,
-      "ADMIN_REPLIED",
-      `Admin "${resolvedAdminName}" replied to quote. Status set to: ${resolvedStatus}`
-    );
-
-    db.exec("COMMIT;");
-
-    const updated = db.prepare(`
-      SELECT q.*, t.name AS treatment_name
-      FROM quotes q
-      LEFT JOIN treatments t ON t.id = q.treatment_id
-      WHERE q.id = ?
-    `).get(req.params.id);
-
-    res.json({ success: true, quote: updated });
-  } catch (err: any) {
-    db.exec("ROLLBACK;");
-    res.status(500).json({ error: "Failed to save reply", details: err.message });
-  }
+router.post("/enquiries/:reference/reply", (req: AuthedRequest, res) => {
+  res.json(
+    coordinatorReply(String(req.params["reference"]), String(req.body?.note ?? ""), staff(req)),
+  );
 });
 
-// PUT /api/admin/quotes/:id/status — update status only
-router.put("/quotes/:id/status", (req, res) => {
-  const { status } = req.body;
-  const valid = ["received", "reviewed", "quoted", "declined"];
-  if (!status || !valid.includes(status)) {
-    return res.status(400).json({ error: `status must be one of: ${valid.join(", ")}` });
-  }
+router.post("/enquiries/:reference/teleconsult", (req: AuthedRequest, res) => {
+  res.json(
+    scheduleTeleconsult(String(req.params["reference"]), String(req.body?.at ?? ""), staff(req)),
+  );
+});
 
-  const existing = db.prepare("SELECT id FROM quotes WHERE id = ?").get(req.params.id);
-  if (!existing) return res.status(404).json({ error: "Quote not found" });
+router.post("/enquiries/:reference/decision", (req: AuthedRequest, res) => {
+  const d = req.body?.decision;
+  if (d !== "suitable" && d !== "declined")
+    throw new HttpError(400, "decision must be 'suitable' or 'declined'");
+  res.json(
+    recordDoctorDecision(
+      String(req.params["reference"]),
+      d,
+      String(req.body?.doctorName ?? ""),
+      staff(req),
+    ),
+  );
+});
 
-  db.prepare("UPDATE quotes SET status = ? WHERE id = ?").run(status, req.params.id);
-  const updated = db.prepare("SELECT * FROM quotes WHERE id = ?").get(req.params.id);
-  res.json({ success: true, quote: updated });
+router.post("/enquiries/:reference/final-bill", (req: AuthedRequest, res) => {
+  res.json(
+    recordFinalBill(String(req.params["reference"]), Number(req.body?.amountUSD), staff(req)),
+  );
+});
+
+// Capacity update as it would arrive from a pilot hospital over WhatsApp (report §2.7).
+router.post("/capacity", (req: AuthedRequest, res) => {
+  const { facilityId, band, note } = req.body ?? {};
+  if (!CAPACITY_BANDS.includes(band))
+    throw new HttpError(400, `band must be one of ${CAPACITY_BANDS.join(", ")}`);
+  const f = db.prepare("SELECT id, name FROM facilities WHERE id = ?").get(String(facilityId)) as
+    { id: string; name: string } | undefined;
+  if (!f) throw new HttpError(404, "Facility not found");
+  const at = nowIso();
+  db.prepare(
+    "INSERT INTO capacity_updates (facility_id, band, channel, note, source_id, recorded_at) VALUES (?, ?, 'whatsapp', ?, 'src_whatsapp', ?)",
+  ).run(
+    f.id,
+    band,
+    typeof note === "string" && note.trim() ? note.trim() : "Coordinator update",
+    at,
+  );
+  logAudit({
+    actor: req.auth!.name,
+    actorRole: "staff",
+    action: "CAPACITY_UPDATED",
+    entityType: "facility",
+    entityId: f.id,
+    subjectName: f.name,
+    details: `Capacity band set to ${band} (WhatsApp update)`,
+    at,
+  });
+  res.status(201).json({ facility: getCatalog().facilities.find((x) => x.id === f.id) });
+});
+
+router.get("/audit", (req, res) => {
+  const limit = Math.min(500, Math.max(1, Number(req.query["limit"]) || 200));
+  const rows = db.prepare("SELECT * FROM audit_log ORDER BY id DESC LIMIT ?").all(limit) as Record<
+    string,
+    unknown
+  >[];
+  res.json({ entries: rows.map(toAuditEntry) });
+});
+
+router.get("/measures", (_req, res) => {
+  res.json(measures());
+});
+
+// Reset the demo: reload the sample data and clear all enquiries.
+router.post("/reset", (req: AuthedRequest, res) => {
+  seed();
+  logAudit({
+    actor: req.auth!.name,
+    actorRole: "staff",
+    action: "DEMO_RESET",
+    entityType: "database",
+    entityId: "medgrid",
+    details: "Sample data reloaded",
+  });
+  res.json({ ok: true });
 });
 
 export default router;

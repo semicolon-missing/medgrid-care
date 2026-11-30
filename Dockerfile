@@ -1,41 +1,27 @@
-# ── Build stage ──────────────────────────────────────────────────────────────
-FROM node:22-slim AS builder
-WORKDIR /app
+# MedGrid — one container serves the React app and the API on $PORT.
+# node:sqlite is built into Node 22.13+; Node 24 LTS is used here.
 
-# Install dependencies
-COPY package*.json ./
+FROM node:24-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
 RUN npm ci
-
-# Copy source and build frontend
 COPY . .
-RUN npm run build
+RUN npm run validate && npm test && npm run build
 
-# ── Production stage ──────────────────────────────────────────────────────────
-FROM node:22-slim AS runner
+FROM node:24-slim
 WORKDIR /app
-
-ENV NODE_ENV=production
-ENV PORT=3001
-
-# Install production dependencies only
-COPY package*.json ./
-RUN npm ci --omit=dev
-
-# Copy built frontend and server source
-COPY --from=builder /app/dist ./dist
+ENV NODE_ENV=production \
+    PORT=3001 \
+    MEDGRID_DB=/app/data/medgrid.sqlite
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=build /app/dist ./dist
 COPY server ./server
-COPY tsconfig*.json ./
-
-# Ensure data dir exists for SQLite
-RUN mkdir -p server/data
-
-# Install tsx for running TypeScript server
-RUN npm install -g tsx
-
+COPY shared ./shared
+COPY tsconfig.json ./
+RUN mkdir -p /app/data && chown -R node:node /app/data
+USER node
 EXPOSE 3001
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s CMD \
-  wget -qO- http://localhost:3001/api/health || exit 1
-
-CMD ["tsx", "server/index.ts"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s \
+  CMD node -e "fetch('http://localhost:'+process.env.PORT+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["npx", "tsx", "server/index.ts"]

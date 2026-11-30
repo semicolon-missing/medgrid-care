@@ -1,256 +1,199 @@
 import fs from "node:fs";
 import path from "node:path";
-import { db, initDatabase } from "./db";
+import { fileURLToPath } from "node:url";
+import { db, createSchema, dropSchema, setSchemaVersion, SCHEMA_VERSION, tx } from "./db";
+import { validateSeed, type SeedData } from "./seed/validate";
 
-export function seed() {
-  console.log("Initializing SQLite tables...");
-  initDatabase();
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const SEED_FILE = path.join(here, "seed", "medgrid-seed.json");
 
-  const dataPath = path.resolve(process.cwd(), "src/data/medgrid.json");
-  const rawData = fs.readFileSync(dataPath, "utf-8");
-  const data = JSON.parse(rawData);
+export function loadSeedFile(): SeedData {
+  const raw = JSON.parse(fs.readFileSync(SEED_FILE, "utf-8"));
+  const { data, issues } = validateSeed(raw);
+  if (!data || issues.length) {
+    const lines = issues.map((i) => `  - ${i.path}: ${i.message}`).join("\n");
+    throw new Error(`Seed file ${SEED_FILE} is invalid:\n${lines}`);
+  }
+  return data;
+}
 
-  console.log("Seeding SQLite database from medgrid.json...");
+const J = (v: unknown) => JSON.stringify(v);
 
-  // Begin transaction
-  db.exec("BEGIN TRANSACTION;");
+/**
+ * Drops and recreates all 18 tables, then loads the sample data.
+ * Capacity updates are stored relative to "now" so data freshness is meaningful
+ * whenever the demo is run.
+ */
+export function seed(now: Date = new Date()) {
+  const d = loadSeedFile();
+  dropSchema();
+  createSchema();
 
-  try {
-    // 1. System Meta
-    const insertMeta = db.prepare("INSERT OR REPLACE INTO system_meta (key, value) VALUES (?, ?)");
-    insertMeta.run("version", data.meta.version);
-    insertMeta.run("emergency", JSON.stringify(data.meta.emergency));
-    insertMeta.run("languages", JSON.stringify(data.meta.languages));
-    insertMeta.run("countries", JSON.stringify(data.meta.countries));
-    insertMeta.run("demo", JSON.stringify(data.meta.demo));
+  tx(() => {
+    const cfg = db.prepare("INSERT INTO system_config (key, value) VALUES (?, ?)");
+    cfg.run("meta", J(d.meta));
+    cfg.run("scoring_weights", J(d.meta.scoringWeights));
 
-    // Clear existing main tables to avoid duplicates on re-seed
-    db.exec(`
-      DELETE FROM escrow_deposits;
-      DELETE FROM teleconsultations;
-      DELETE FROM patient_cases;
-      DELETE FROM emergency_incidents;
-      DELETE FROM quotes;
-      DELETE FROM consent_audit_log;
-      DELETE FROM packages;
-      DELETE FROM ayush_programs;
-      DELETE FROM ambulances;
-      DELETE FROM hospital_ratings;
-      DELETE FROM doctors;
-      DELETE FROM hospitals;
-      DELETE FROM treatments;
-      DELETE FROM ayush_practitioners;
-      DELETE FROM travel_visas;
-      DELETE FROM travel_stays;
-      DELETE FROM travel_transfers;
-    `);
+    const src = db.prepare("INSERT INTO data_sources (id, name, kind, url) VALUES (?, ?, ?, ?)");
+    for (const s of d.dataSources) src.run(s.id, s.name, s.kind, s.url);
 
-    // 2. Hospitals
-    const insertHospital = db.prepare(`
-      INSERT INTO hospitals (id, name, city, accreditation, verified, verification_source, beds_total, beds_available, specialties, languages, er_available, lat, lng)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    for (const h of data.hospitals) {
-      insertHospital.run(
-        h.id,
-        h.name,
-        h.city,
-        h.accreditation,
-        h.verified ? 1 : 0,
-        h.verificationSource,
-        h.bedsTotal,
-        h.bedsAvailable,
-        JSON.stringify(h.specialties),
-        JSON.stringify(h.languages),
-        h.erAvailable ? 1 : 0,
-        h.lat,
-        h.lng
+    const lvl = db.prepare(
+      "INSERT INTO verification_levels (level, code, label, description) VALUES (?, ?, ?, ?)",
+    );
+    for (const l of d.verificationLevels) lvl.run(l.level, l.code, l.label, l.description);
+
+    const ev = db.prepare(
+      "INSERT INTO evidence_labels (id, label, rank, description) VALUES (?, ?, ?, ?)",
+    );
+    for (const e of d.evidenceLabels) ev.run(e.id, e.label, e.rank, e.description);
+
+    const fac = db.prepare(`INSERT INTO facilities
+      (id, kind, name, city, accreditation, verified, beds_total, specialties, systems, languages, er_available, lat, lng, reliability, source_id, recorded_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    for (const f of d.facilities)
+      fac.run(
+        f.id,
+        f.kind,
+        f.name,
+        f.city,
+        f.accreditation,
+        f.verified ? 1 : 0,
+        f.bedsTotal,
+        J(f.specialties),
+        J(f.systems),
+        J(f.languages),
+        f.erAvailable ? 1 : 0,
+        f.lat,
+        f.lng,
+        f.reliability,
+        f.sourceId,
+        f.recordedAt,
       );
+
+    const cap =
+      db.prepare(`INSERT INTO capacity_updates (facility_id, band, channel, note, source_id, recorded_at)
+      VALUES (?, ?, ?, ?, ?, ?)`);
+    for (const c of d.capacityUpdates) {
+      const at = new Date(now.getTime() - c.ageHours * 3600_000).toISOString();
+      cap.run(c.facilityId, c.band, c.channel, c.note, c.sourceId, at);
     }
 
-    // 3. Doctors (Assign verification level L0-L4 from presentation trust model)
-    const insertDoctor = db.prepare(`
-      INSERT INTO doctors (id, name, specialty, hospital_id, languages, experience_years, verified, registry_name, verification_level)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    for (const d of data.doctors) {
-      const vLevel = d.verificationLevel || (d.verified ? "L4 (institution-attested)" : "L0 (unverified)");
-      insertDoctor.run(
-        d.id,
-        d.name,
-        d.specialty,
-        d.hospitalId,
-        JSON.stringify(d.languages),
-        d.experienceYears,
-        d.verified ? 1 : 0,
-        d.registryName,
-        vLevel
+    const doc = db.prepare(`INSERT INTO doctors
+      (id, name, specialty, facility_id, languages, experience_years, verification_level, registry_name, source_id, recorded_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    for (const x of d.doctors)
+      doc.run(
+        x.id,
+        x.name,
+        x.specialty,
+        x.facilityId,
+        J(x.languages),
+        x.experienceYears,
+        x.verificationLevel,
+        x.registryName,
+        x.sourceId,
+        x.recordedAt,
       );
-    }
 
-    // 4. Treatments
-    const insertTreatment = db.prepare(`
-      INSERT INTO treatments (id, name, system, description, typical_days, keywords)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `);
-    for (const t of data.treatments) {
-      insertTreatment.run(
+    const pr = db.prepare(`INSERT INTO ayush_practitioners
+      (id, name, system, registry, verification_level, facility_id, source_id, recorded_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`);
+    for (const x of d.ayushPractitioners)
+      pr.run(
+        x.id,
+        x.name,
+        x.system,
+        x.registry,
+        x.verificationLevel,
+        x.facilityId,
+        x.sourceId,
+        x.recordedAt,
+      );
+
+    const tr = db.prepare(`INSERT INTO treatments
+      (id, name, system, description, typical_days, keywords, required_specialties, related_specialties, required_records, source_id, recorded_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    for (const t of d.treatments)
+      tr.run(
         t.id,
         t.name,
         t.system,
         t.description,
         t.typicalDays,
-        t.keywords ? JSON.stringify(t.keywords) : null
+        J(t.keywords),
+        J(t.requiredSpecialties),
+        J(t.relatedSpecialties),
+        J(t.requiredRecords),
+        t.sourceId,
+        t.recordedAt,
       );
-    }
 
-    // 5. Packages
-    const insertPackage = db.prepare(`
-      INSERT INTO packages (id, treatment_id, hospital_id, price_usd, is_assumption, inclusions, exclusions, stay_days)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    for (const p of data.packages) {
-      insertPackage.run(
+    const pk = db.prepare(`INSERT INTO packages
+      (id, treatment_id, facility_id, price_usd, is_assumption, inclusions, exclusions, stay_days, source_id, recorded_at)
+      VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?)`);
+    for (const p of d.packages)
+      pk.run(
         p.id,
         p.treatmentId,
-        p.hospitalId,
+        p.facilityId,
         p.priceUSD,
-        p.isAssumption ? 1 : 1,
-        JSON.stringify(p.inclusions),
-        JSON.stringify(p.exclusions),
-        p.stayDays
+        J(p.inclusions),
+        J(p.exclusions),
+        p.stayDays,
+        p.sourceId,
+        p.recordedAt,
       );
-    }
 
-    // 6. AYUSH Programs
-    const insertAyushProg = db.prepare(`
-      INSERT INTO ayush_programs (id, treatment_id, name, system, days, inclusions, evidence_label, practitioner_ids, safety_note)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    for (const ap of data.ayushPrograms) {
-      insertAyushProg.run(
-        ap.id,
-        ap.treatmentId,
-        ap.name,
-        ap.system,
-        ap.days,
-        JSON.stringify(ap.inclusions),
-        ap.evidenceLabel,
-        JSON.stringify(ap.practitionerIds),
-        ap.safetyNote
-      );
-    }
-
-    // 7. AYUSH Practitioners
-    const insertAyushPrac = db.prepare(`
-      INSERT INTO ayush_practitioners (id, name, system, registry, verified, centre)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `);
-    for (const ap of data.ayushPractitioners) {
-      insertAyushPrac.run(
-        ap.id,
-        ap.name,
-        ap.system,
-        ap.registry,
-        ap.verified ? 1 : 0,
-        ap.centre
-      );
-    }
-
-    // 8. Ambulances
-    const insertAmbulance = db.prepare(`
-      INSERT INTO ambulances (id, hospital_id, vehicle_id, status, lat, lng, simulated)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `);
-    for (const a of data.ambulances) {
-      insertAmbulance.run(
+    const ap = db.prepare(`INSERT INTO ayush_programs
+      (id, treatment_id, name, system, days, price_usd, is_assumption, inclusions, evidence_label_id, evidence_note, practitioner_ids, safety_note, source_id, recorded_at)
+      VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?)`);
+    for (const a of d.ayushPrograms)
+      ap.run(
         a.id,
-        a.hospitalId,
-        a.vehicleId,
-        a.status,
-        a.lat,
-        a.lng,
-        a.simulated ? 1 : 1
+        a.treatmentId,
+        a.name,
+        a.system,
+        a.days,
+        a.priceUSD,
+        J(a.inclusions),
+        a.evidenceLabelId,
+        a.evidenceNote,
+        J(a.practitionerIds),
+        a.safetyNote,
+        a.sourceId,
+        a.recordedAt,
       );
-    }
 
-    // 9. Travel Items (Visas, Stays, Transfers)
-    const insertVisa = db.prepare(`
-      INSERT INTO travel_visas (id, title, summary, points, is_ayush)
-      VALUES (?, ?, ?, ?, ?)
-    `);
-    for (const v of data.travelHelp.visa) {
-      insertVisa.run(v.id, v.title, v.summary, JSON.stringify(v.points), v.isAyush ? 1 : 0);
-    }
+    const tg =
+      db.prepare(`INSERT INTO travel_guidance (id, category, title, summary, points, is_ayush, source_id, recorded_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`);
+    for (const x of d.travelGuidance)
+      tg.run(
+        x.id,
+        x.category,
+        x.title,
+        x.summary,
+        J(x.points),
+        x.isAyush ? 1 : 0,
+        x.sourceId,
+        x.recordedAt,
+      );
 
-    const insertStay = db.prepare(`
-      INSERT INTO travel_stays (id, title, summary, points)
-      VALUES (?, ?, ?, ?)
-    `);
-    for (const s of data.travelHelp.stay) {
-      insertStay.run(s.id, s.title, s.summary, JSON.stringify(s.points));
-    }
-
-    const insertTransfer = db.prepare(`
-      INSERT INTO travel_transfers (id, title, summary, points)
-      VALUES (?, ?, ?, ?)
-    `);
-    for (const tr of data.travelHelp.transfer) {
-      insertTransfer.run(tr.id, tr.title, tr.summary, JSON.stringify(tr.points));
-    }
-
-    // 10. Sample Ratings for Routing Engine Past Reliability
-    const insertRating = db.prepare(`
-      INSERT INTO hospital_ratings (hospital_id, metric, score)
-      VALUES (?, ?, ?)
-    `);
-    for (const h of data.hospitals) {
-      insertRating.run(h.id, "response_time", 9.4);
-      insertRating.run(h.id, "past_reliability", 9.6);
-    }
-
-    // 11. Initial Sample Case & Escrow for Stage 1-4 Demo
-    const insertCase = db.prepare(`
-      INSERT OR REPLACE INTO patient_cases (id, patient_name, country, treatment_id, hospital_id, current_stage, status)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `);
-    insertCase.run("case_001", "Jane Doe", "United Kingdom", "trt_02", "fac_02", "STAGE-1: INQUIRE", "in_progress");
-
-    // 12. Initial Sample Quote Prefill
-    const insertQuote = db.prepare(`
-      INSERT OR REPLACE INTO quotes (id, name, country, language, treatment_id, package_id, message, status, consent_given, simulated)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    const qp = data.meta.demo.quotePrefill;
-    insertQuote.run(
-      "quote_demo_01",
-      qp.name,
-      qp.country,
-      qp.language,
-      qp.treatmentId,
-      qp.packageId,
-      qp.message,
-      "submitted",
-      1,
-      1
+    db.prepare(
+      "INSERT INTO audit_log (actor, actor_role, action, entity_type, entity_id, details) VALUES (?, ?, ?, ?, ?, ?)",
+    ).run(
+      "system",
+      "system",
+      "DATABASE_SEEDED",
+      "database",
+      "medgrid",
+      `Loaded sample data version ${d.meta.version}`,
     );
-
-    // 13. Audit Log for Sample Quote Consent
-    const insertAudit = db.prepare(`
-      INSERT INTO consent_audit_log (entity_type, entity_id, patient_name, action, consent_details)
-      VALUES (?, ?, ?, ?, ?)
-    `);
-    insertAudit.run("quote", "quote_demo_01", qp.name, "consent_recorded", "Patient consented to share medical inquiry with provider");
-
-    db.exec("COMMIT;");
-    console.log("✔ SQLite database successfully populated with all 18 entities!");
-  } catch (err) {
-    db.exec("ROLLBACK;");
-    console.error("✖ Seeding failed:", err);
-    throw err;
-  }
+  });
+  setSchemaVersion(SCHEMA_VERSION);
 }
 
-if (process.argv[1]?.endsWith("seed.ts")) {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   seed();
+  console.log("✔ Database reset and seeded with sample data (18 entities).");
 }
