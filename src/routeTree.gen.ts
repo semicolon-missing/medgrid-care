@@ -10,9 +10,16 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AyushRouteImport } from './routes/ayush'
 import { Route as CompareRouteImport } from './routes/compare'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as QuoteRouteImport } from './routes/quote'
-import { Route as SosRouteImport } from './routes/sos'
+import { Route as QuoteStatusRouteImport } from './routes/quote-status'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as SynopsisRouteImport } from './routes/synopsis'
 import { Route as TravelRouteImport } from './routes/travel'
 import { Route as DoctorsDoctorIdRouteImport } from './routes/doctors.$doctorId'
 import { Route as HospitalsIndexRouteImport } from './routes/hospitals.index'
@@ -25,9 +32,34 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AyushRoute = AyushRouteImport.update({
+  id: '/ayush',
+  path: '/ayush',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompareRoute = CompareRouteImport.update({
   id: '/compare',
   path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QuoteRoute = QuoteRouteImport.update({
@@ -35,9 +67,19 @@ const QuoteRoute = QuoteRouteImport.update({
   path: '/quote',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SosRoute = SosRouteImport.update({
-  id: '/sos',
-  path: '/sos',
+const QuoteStatusRoute = QuoteStatusRouteImport.update({
+  id: '/quote-status',
+  path: '/quote-status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SynopsisRoute = SynopsisRouteImport.update({
+  id: '/synopsis',
+  path: '/synopsis',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TravelRoute = TravelRouteImport.update({
@@ -73,9 +115,16 @@ const TreatmentsTreatmentIdRoute = TreatmentsTreatmentIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
+  '/ayush': typeof AyushRoute
   '/compare': typeof CompareRoute
+  '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
   '/quote': typeof QuoteRoute
-  '/sos': typeof SosRoute
+  '/quote-status': typeof QuoteStatusRoute
+  '/register': typeof RegisterRoute
+  '/synopsis': typeof SynopsisRoute
   '/travel': typeof TravelRoute
   '/doctors/$doctorId': typeof DoctorsDoctorIdRoute
   '/hospitals/$hospitalId': typeof HospitalsHospitalIdRoute
@@ -85,9 +134,16 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
+  '/ayush': typeof AyushRoute
   '/compare': typeof CompareRoute
+  '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
   '/quote': typeof QuoteRoute
-  '/sos': typeof SosRoute
+  '/quote-status': typeof QuoteStatusRoute
+  '/register': typeof RegisterRoute
+  '/synopsis': typeof SynopsisRoute
   '/travel': typeof TravelRoute
   '/doctors/$doctorId': typeof DoctorsDoctorIdRoute
   '/hospitals/$hospitalId': typeof HospitalsHospitalIdRoute
@@ -98,9 +154,16 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/admin': typeof AdminRoute
+  '/ayush': typeof AyushRoute
   '/compare': typeof CompareRoute
+  '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
   '/quote': typeof QuoteRoute
-  '/sos': typeof SosRoute
+  '/quote-status': typeof QuoteStatusRoute
+  '/register': typeof RegisterRoute
+  '/synopsis': typeof SynopsisRoute
   '/travel': typeof TravelRoute
   '/doctors/$doctorId': typeof DoctorsDoctorIdRoute
   '/hospitals/$hospitalId': typeof HospitalsHospitalIdRoute
@@ -112,9 +175,16 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
+    | '/admin'
+    | '/ayush'
     | '/compare'
+    | '/login'
+    | '/profile'
     | '/quote'
-    | '/sos'
+    | '/quote-status'
+    | '/register'
+    | '/synopsis'
     | '/travel'
     | '/doctors/$doctorId'
     | '/hospitals/$hospitalId'
@@ -124,9 +194,16 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/admin'
+    | '/ayush'
     | '/compare'
+    | '/login'
+    | '/profile'
     | '/quote'
-    | '/sos'
+    | '/quote-status'
+    | '/register'
+    | '/synopsis'
     | '/travel'
     | '/doctors/$doctorId'
     | '/hospitals/$hospitalId'
@@ -136,9 +213,16 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
+    | '/admin'
+    | '/ayush'
     | '/compare'
+    | '/login'
+    | '/profile'
     | '/quote'
-    | '/sos'
+    | '/quote-status'
+    | '/register'
+    | '/synopsis'
     | '/travel'
     | '/doctors/$doctorId'
     | '/hospitals/$hospitalId'
@@ -149,9 +233,16 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRoute
+  AyushRoute: typeof AyushRoute
   CompareRoute: typeof CompareRoute
+  LoginRoute: typeof LoginRoute
+  ProfileRoute: typeof ProfileRoute
   QuoteRoute: typeof QuoteRoute
-  SosRoute: typeof SosRoute
+  QuoteStatusRoute: typeof QuoteStatusRoute
+  RegisterRoute: typeof RegisterRoute
+  SynopsisRoute: typeof SynopsisRoute
   TravelRoute: typeof TravelRoute
   DoctorsDoctorIdRoute: typeof DoctorsDoctorIdRoute
   HospitalsHospitalIdRoute: typeof HospitalsHospitalIdRoute
@@ -169,11 +260,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ayush': {
+      id: '/ayush'
+      path: '/ayush'
+      fullPath: '/ayush'
+      preLoaderRoute: typeof AyushRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/compare': {
       id: '/compare'
       path: '/compare'
       fullPath: '/compare'
       preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/quote': {
@@ -183,11 +309,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuoteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sos': {
-      id: '/sos'
-      path: '/sos'
-      fullPath: '/sos'
-      preLoaderRoute: typeof SosRouteImport
+    '/quote-status': {
+      id: '/quote-status'
+      path: '/quote-status'
+      fullPath: '/quote-status'
+      preLoaderRoute: typeof QuoteStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/synopsis': {
+      id: '/synopsis'
+      path: '/synopsis'
+      fullPath: '/synopsis'
+      preLoaderRoute: typeof SynopsisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/travel': {
@@ -237,9 +377,16 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  AdminRoute: AdminRoute,
+  AyushRoute: AyushRoute,
   CompareRoute: CompareRoute,
+  LoginRoute: LoginRoute,
+  ProfileRoute: ProfileRoute,
   QuoteRoute: QuoteRoute,
-  SosRoute: SosRoute,
+  QuoteStatusRoute: QuoteStatusRoute,
+  RegisterRoute: RegisterRoute,
+  SynopsisRoute: SynopsisRoute,
   TravelRoute: TravelRoute,
   DoctorsDoctorIdRoute: DoctorsDoctorIdRoute,
   HospitalsHospitalIdRoute: HospitalsHospitalIdRoute,
@@ -250,13 +397,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

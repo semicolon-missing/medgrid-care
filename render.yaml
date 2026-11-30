@@ -1,0 +1,14 @@
+# One-click deploy on Render (https://render.com): New → Blueprint → pick this repo.
+# Free plan: the service sleeps when idle and the disk is reset on each deploy,
+# so the demo always starts from fresh sample data.
+services:
+  - type: web
+    name: medgrid
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: STAFF_PASSWORD
+        sync: false

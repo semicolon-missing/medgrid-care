@@ -1,0 +1,2022 @@
+{
+  "meta": {
+    "version": "2.0.0",
+    "languages": ["English", "Arabic", "French", "Russian", "Swahili", "Bengali", "Hindi"],
+    "countries": [
+      "United Kingdom",
+      "United States",
+      "Canada",
+      "United Arab Emirates",
+      "Saudi Arabia",
+      "Oman",
+      "Kenya",
+      "Nigeria",
+      "Bangladesh",
+      "Australia"
+    ],
+    "emergency": {
+      "number": "112",
+      "label": "India's national emergency number"
+    },
+    "travelDisclaimer": "General guidance only. Visa rules change; always confirm on the official Indian visa portal before you travel.",
+    "scoringWeights": {
+      "travel": 0.25,
+      "capability": 0.35,
+      "capacity": 0.2,
+      "reliability": 0.2
+    },
+    "capacityStaleAfterHours": 72,
+    "arrivalPoints": [
+      {
+        "code": "DEL",
+        "name": "Indira Gandhi International Airport, New Delhi",
+        "lat": 28.5562,
+        "lng": 77.1
+      },
+      {
+        "code": "BOM",
+        "name": "Chhatrapati Shivaji Maharaj International Airport, Mumbai",
+        "lat": 19.0896,
+        "lng": 72.8656
+      },
+      {
+        "code": "MAA",
+        "name": "Chennai International Airport",
+        "lat": 12.9941,
+        "lng": 80.1709
+      },
+      {
+        "code": "BLR",
+        "name": "Kempegowda International Airport, Bengaluru",
+        "lat": 13.1986,
+        "lng": 77.7066
+      },
+      {
+        "code": "HYD",
+        "name": "Rajiv Gandhi International Airport, Hyderabad",
+        "lat": 17.2403,
+        "lng": 78.4294
+      },
+      {
+        "code": "COK",
+        "name": "Cochin International Airport, Kochi",
+        "lat": 10.152,
+        "lng": 76.4019
+      },
+      {
+        "code": "CCU",
+        "name": "Netaji Subhas Chandra Bose International Airport, Kolkata",
+        "lat": 22.6547,
+        "lng": 88.4467
+      }
+    ],
+    "demo": {
+      "quotePrefill": {
+        "name": "Jane Doe",
+        "country": "United Kingdom",
+        "language": "English",
+        "treatmentId": "trt_02",
+        "packageId": "pkg_02",
+        "message": "Looking for total knee replacement in late spring. Would like to understand the stay length.",
+        "arrivalCode": "DEL"
+      },
+      "comparePackageIds": ["pkg_02", "pkg_02b"]
+    }
+  },
+  "dataSources": [
+    {
+      "id": "src_jci",
+      "name": "JCI accredited organisations directory",
+      "kind": "registry",
+      "url": "https://www.jointcommissioninternational.org/"
+    },
+    {
+      "id": "src_nabh",
+      "name": "NABH accredited hospitals list",
+      "kind": "registry",
+      "url": "https://nabh.co/"
+    },
+    {
+      "id": "src_self",
+      "name": "Self-declared by provider (pending audit)",
+      "kind": "provider",
+      "url": null
+    },
+    {
+      "id": "src_nmc",
+      "name": "National Medical Commission, Indian Medical Register",
+      "kind": "registry",
+      "url": "https://www.nmc.org.in/"
+    },
+    {
+      "id": "src_ncism",
+      "name": "NCISM central register (Ayurveda, Unani, Siddha)",
+      "kind": "registry",
+      "url": "https://ncismindia.org/"
+    },
+    {
+      "id": "src_nch",
+      "name": "NCH central register of Homoeopathy",
+      "kind": "registry",
+      "url": "https://nch.org.in/"
+    },
+    {
+      "id": "src_ayush",
+      "name": "Ministry of AYUSH institute directory",
+      "kind": "government",
+      "url": "https://ayush.gov.in/"
+    },
+    {
+      "id": "src_credential",
+      "name": "Hospital credentialing committee attestation",
+      "kind": "provider",
+      "url": null
+    },
+    {
+      "id": "src_pricelist",
+      "name": "Hospital package price list (sample, unconfirmed)",
+      "kind": "provider",
+      "url": null
+    },
+    {
+      "id": "src_whatsapp",
+      "name": "Hospital coordinator update via WhatsApp (pilot channel)",
+      "kind": "provider",
+      "url": null
+    },
+    {
+      "id": "src_visa",
+      "name": "Indian e-Visa portal, Government of India",
+      "kind": "government",
+      "url": "https://indianvisaonline.gov.in/"
+    },
+    {
+      "id": "src_mea",
+      "name": "Ministry of External Affairs: AYUSH visa notification (2023)",
+      "kind": "government",
+      "url": "https://mea.gov.in/Portal/CountryNews/19887_Ayush_Visa.pdf"
+    },
+    {
+      "id": "src_partner",
+      "name": "MedGrid travel partner listing (sample)",
+      "kind": "partner",
+      "url": null
+    }
+  ],
+  "verificationLevels": [
+    {
+      "level": 0,
+      "code": "L0",
+      "label": "Unverified",
+      "description": "No documents have been checked yet."
+    },
+    {
+      "level": 1,
+      "code": "L1",
+      "label": "Self-declared",
+      "description": "The doctor has submitted documents; MedGrid has not checked them yet."
+    },
+    {
+      "level": 2,
+      "code": "L2",
+      "label": "Identity confirmed",
+      "description": "Government photo ID matched to the person listed."
+    },
+    {
+      "level": 3,
+      "code": "L3",
+      "label": "Registry-checked",
+      "description": "Registration number confirmed on the national register (NMC, NCISM or NCH)."
+    },
+    {
+      "level": 4,
+      "code": "L4",
+      "label": "Institution-attested",
+      "description": "The hospital's credentialing committee attests the doctor's appointment and privileges."
+    }
+  ],
+  "evidenceLabels": [
+    {
+      "id": "ev_rct",
+      "label": "RCT-supported",
+      "rank": 3,
+      "description": "At least one randomised controlled trial supports use for the stated purpose."
+    },
+    {
+      "id": "ev_obs",
+      "label": "Observational evidence",
+      "rank": 2,
+      "description": "Supported by observational studies only; no randomised trials cited."
+    },
+    {
+      "id": "ev_trad",
+      "label": "Traditional practice",
+      "rank": 1,
+      "description": "Based on classical texts and practice; no clinical trials cited."
+    },
+    {
+      "id": "ev_none",
+      "label": "No evidence cited",
+      "rank": 0,
+      "description": "The provider has not cited any supporting evidence."
+    }
+  ],
+  "facilities": [
+    {
+      "id": "fac_01",
+      "kind": "hospital",
+      "name": "Apollo Hospitals, Greams Road",
+      "city": "Chennai",
+      "accreditation": "JCI & NABH accredited",
+      "verified": true,
+      "bedsTotal": 600,
+      "specialties": [
+        "Cardiology",
+        "Orthopaedics",
+        "Oncology",
+        "Emergency medicine",
+        "Ophthalmology"
+      ],
+      "systems": ["allopathy"],
+      "languages": ["English", "Tamil", "Hindi"],
+      "erAvailable": true,
+      "lat": 13.0567,
+      "lng": 80.2525,
+      "reliability": 0.94,
+      "sourceId": "src_jci",
+      "recordedAt": "2026-11-03"
+    },
+    {
+      "id": "fac_02",
+      "kind": "hospital",
+      "name": "All India Institute of Medical Sciences, New Delhi",
+      "city": "New Delhi",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "bedsTotal": 2500,
+      "specialties": ["Cardiology", "Orthopaedics", "Neurology", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Hindi"],
+      "erAvailable": true,
+      "lat": 28.5672,
+      "lng": 77.21,
+      "reliability": 0.9,
+      "sourceId": "src_nabh",
+      "recordedAt": "2026-11-04"
+    },
+    {
+      "id": "fac_06",
+      "kind": "hospital",
+      "name": "Fortis Memorial Research Institute",
+      "city": "Gurugram",
+      "accreditation": "JCI & NABH accredited",
+      "verified": true,
+      "bedsTotal": 1000,
+      "specialties": ["Orthopaedics", "Cardiology", "Robotic joint surgery", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Hindi", "Punjabi"],
+      "erAvailable": true,
+      "lat": 28.4595,
+      "lng": 77.0725,
+      "reliability": 0.92,
+      "sourceId": "src_jci",
+      "recordedAt": "2026-11-05"
+    },
+    {
+      "id": "fac_07",
+      "kind": "hospital",
+      "name": "Manipal Hospital, Old Airport Road",
+      "city": "Bengaluru",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "bedsTotal": 650,
+      "specialties": ["Cardiology", "Orthopaedics", "Organ transplant", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Kannada", "Hindi"],
+      "erAvailable": true,
+      "lat": 12.9592,
+      "lng": 77.6534,
+      "reliability": 0.86,
+      "sourceId": "src_nabh",
+      "recordedAt": "2026-11-06"
+    },
+    {
+      "id": "fac_08",
+      "kind": "hospital",
+      "name": "Medanta - The Medicity",
+      "city": "Gurugram",
+      "accreditation": "JCI & NABH accredited",
+      "verified": true,
+      "bedsTotal": 1250,
+      "specialties": [
+        "Cardiology",
+        "Cardiothoracic surgery",
+        "Orthopaedics",
+        "Emergency medicine",
+        "Reproductive medicine"
+      ],
+      "systems": ["allopathy"],
+      "languages": ["English", "Hindi", "Punjabi"],
+      "erAvailable": true,
+      "lat": 28.4398,
+      "lng": 77.0426,
+      "reliability": 0.95,
+      "sourceId": "src_jci",
+      "recordedAt": "2026-11-07"
+    },
+    {
+      "id": "fac_09",
+      "kind": "hospital",
+      "name": "Max Super Speciality Hospital, Saket",
+      "city": "New Delhi",
+      "accreditation": "JCI & NABH accredited",
+      "verified": true,
+      "bedsTotal": 530,
+      "specialties": ["Orthopaedics", "Cardiology", "Internal medicine", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Hindi"],
+      "erAvailable": true,
+      "lat": 28.5283,
+      "lng": 77.2114,
+      "reliability": 0.91,
+      "sourceId": "src_jci",
+      "recordedAt": "2026-11-08"
+    },
+    {
+      "id": "fac_10",
+      "kind": "hospital",
+      "name": "Kokilaben Dhirubhai Ambani Hospital",
+      "city": "Mumbai",
+      "accreditation": "JCI & NABH accredited",
+      "verified": true,
+      "bedsTotal": 750,
+      "specialties": ["Cardiology", "Orthopaedics", "Oncology", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Hindi", "Marathi", "Gujarati"],
+      "erAvailable": true,
+      "lat": 19.1314,
+      "lng": 72.8252,
+      "reliability": 0.88,
+      "sourceId": "src_jci",
+      "recordedAt": "2026-11-09"
+    },
+    {
+      "id": "fac_11",
+      "kind": "hospital",
+      "name": "Narayana Health City",
+      "city": "Bengaluru",
+      "accreditation": "JCI & NABH accredited",
+      "verified": true,
+      "bedsTotal": 1400,
+      "specialties": ["Cardiology", "Cardiac surgery", "Orthopaedics", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Kannada", "Hindi", "Tamil"],
+      "erAvailable": true,
+      "lat": 12.8236,
+      "lng": 77.6923,
+      "reliability": 0.93,
+      "sourceId": "src_jci",
+      "recordedAt": "2026-11-10"
+    },
+    {
+      "id": "fac_12",
+      "kind": "hospital",
+      "name": "CIMS Hospital",
+      "city": "Ahmedabad",
+      "accreditation": "JCI & NABH accredited",
+      "verified": true,
+      "bedsTotal": 350,
+      "specialties": ["Cardiology", "Emergency medicine", "Orthopaedics"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Gujarati", "Hindi"],
+      "erAvailable": true,
+      "lat": 23.0725,
+      "lng": 72.5152,
+      "reliability": 0.89,
+      "sourceId": "src_jci",
+      "recordedAt": "2026-11-11"
+    },
+    {
+      "id": "fac_13",
+      "kind": "hospital",
+      "name": "Sanjay Gandhi Postgraduate Institute of Medical Sciences",
+      "city": "Lucknow",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "bedsTotal": 900,
+      "specialties": ["Cardiology", "Orthopaedics", "Neurology", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Hindi"],
+      "erAvailable": true,
+      "lat": 26.7447,
+      "lng": 80.9388,
+      "reliability": 0.84,
+      "sourceId": "src_nabh",
+      "recordedAt": "2026-11-12"
+    },
+    {
+      "id": "fac_14",
+      "kind": "hospital",
+      "name": "Christian Medical College",
+      "city": "Vellore",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "bedsTotal": 2700,
+      "specialties": ["Orthopaedics", "Oncology", "Neurology", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Tamil", "Hindi"],
+      "erAvailable": true,
+      "lat": 12.9165,
+      "lng": 79.1325,
+      "reliability": 0.9,
+      "sourceId": "src_nabh",
+      "recordedAt": "2026-11-13"
+    },
+    {
+      "id": "fac_15",
+      "kind": "hospital",
+      "name": "Tata Memorial Hospital",
+      "city": "Mumbai",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "bedsTotal": 629,
+      "specialties": ["Oncology", "Radiation oncology", "Surgical oncology", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Hindi", "Marathi"],
+      "erAvailable": true,
+      "lat": 18.998,
+      "lng": 72.8126,
+      "reliability": 0.87,
+      "sourceId": "src_nabh",
+      "recordedAt": "2026-11-14"
+    },
+    {
+      "id": "fac_16",
+      "kind": "hospital",
+      "name": "Amrita Institute of Medical Sciences",
+      "city": "Kochi",
+      "accreditation": "JCI & NABH accredited",
+      "verified": true,
+      "bedsTotal": 1350,
+      "specialties": [
+        "Cardiology",
+        "Neurology",
+        "Orthopaedics",
+        "Emergency medicine",
+        "Ophthalmology"
+      ],
+      "systems": ["allopathy"],
+      "languages": ["English", "Malayalam", "Hindi"],
+      "erAvailable": true,
+      "lat": 10.0215,
+      "lng": 76.3098,
+      "reliability": 0.93,
+      "sourceId": "src_jci",
+      "recordedAt": "2026-11-15"
+    },
+    {
+      "id": "fac_17",
+      "kind": "hospital",
+      "name": "BLK-Max Super Speciality Hospital",
+      "city": "New Delhi",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "bedsTotal": 650,
+      "specialties": ["Bone marrow transplant", "Cardiology", "Orthopaedics", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Hindi", "Punjabi"],
+      "erAvailable": true,
+      "lat": 28.6534,
+      "lng": 77.1876,
+      "reliability": 0.85,
+      "sourceId": "src_nabh",
+      "recordedAt": "2026-11-16"
+    },
+    {
+      "id": "fac_18",
+      "kind": "hospital",
+      "name": "Apollo Hospitals, Jubilee Hills",
+      "city": "Hyderabad",
+      "accreditation": "JCI & NABH accredited",
+      "verified": true,
+      "bedsTotal": 700,
+      "specialties": ["Cardiology", "Orthopaedics", "Gastroenterology", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Telugu", "Hindi"],
+      "erAvailable": true,
+      "lat": 17.4315,
+      "lng": 78.4078,
+      "reliability": 0.89,
+      "sourceId": "src_jci",
+      "recordedAt": "2026-11-17"
+    },
+    {
+      "id": "fac_19",
+      "kind": "hospital",
+      "name": "Wockhardt Hospital, Mumbai Central",
+      "city": "Mumbai",
+      "accreditation": "JCI & NABH accredited",
+      "verified": true,
+      "bedsTotal": 450,
+      "specialties": ["Orthopaedics", "Cardiology", "Neurology", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Hindi", "Marathi"],
+      "erAvailable": true,
+      "lat": 18.9696,
+      "lng": 72.8187,
+      "reliability": 0.82,
+      "sourceId": "src_jci",
+      "recordedAt": "2026-11-18"
+    },
+    {
+      "id": "fac_20",
+      "kind": "hospital",
+      "name": "PGIMER — Post Graduate Institute of Medical Education and Research",
+      "city": "Chandigarh",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "bedsTotal": 1900,
+      "specialties": ["Cardiology", "Neurology", "Orthopaedics", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Hindi", "Punjabi"],
+      "erAvailable": true,
+      "lat": 30.7651,
+      "lng": 76.7761,
+      "reliability": 0.83,
+      "sourceId": "src_nabh",
+      "recordedAt": "2026-11-19"
+    },
+    {
+      "id": "fac_21",
+      "kind": "hospital",
+      "name": "Care Hospitals, Banjara Hills",
+      "city": "Hyderabad",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "bedsTotal": 400,
+      "specialties": ["Cardiology", "Orthopaedics", "Gastroenterology", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Telugu", "Hindi"],
+      "erAvailable": true,
+      "lat": 17.4138,
+      "lng": 78.4482,
+      "reliability": 0.88,
+      "sourceId": "src_nabh",
+      "recordedAt": "2026-11-20"
+    },
+    {
+      "id": "fac_22",
+      "kind": "hospital",
+      "name": "Jaslok Hospital and Research Centre",
+      "city": "Mumbai",
+      "accreditation": "NABH audit pending",
+      "verified": false,
+      "bedsTotal": 350,
+      "specialties": ["Neurology", "Gastroenterology", "Internal medicine", "Emergency medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Hindi", "Marathi", "Gujarati"],
+      "erAvailable": true,
+      "lat": 18.9754,
+      "lng": 72.8073,
+      "reliability": 0.7,
+      "sourceId": "src_self",
+      "recordedAt": "2026-11-21"
+    },
+    {
+      "id": "fac_23",
+      "kind": "hospital",
+      "name": "Rajiv Gandhi Government General Hospital",
+      "city": "Chennai",
+      "accreditation": "NABH accredited",
+      "verified": true,
+      "bedsTotal": 2600,
+      "specialties": ["Emergency medicine", "Orthopaedics", "Internal medicine"],
+      "systems": ["allopathy"],
+      "languages": ["English", "Tamil", "Hindi"],
+      "erAvailable": true,
+      "lat": 13.0836,
+      "lng": 80.2824,
+      "reliability": 0.8,
+      "sourceId": "src_nabh",
+      "recordedAt": "2026-11-22"
+    },
+    {
+      "id": "fac_ay_01",
+      "kind": "ayush_centre",
+      "name": "All India Institute of Ayurveda",
+      "city": "New Delhi",
+      "accreditation": "Government of India institute",
+      "verified": true,
+      "bedsTotal": null,
+      "specialties": ["Ayurveda"],
+      "systems": ["ayurveda"],
+      "languages": ["English", "Hindi"],
+      "erAvailable": false,
+      "lat": 28.5305,
+      "lng": 77.2915,
+      "reliability": 0.9,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-06"
+    },
+    {
+      "id": "fac_ay_02",
+      "kind": "ayush_centre",
+      "name": "Arya Vaidya Sala",
+      "city": "Kottakkal",
+      "accreditation": "Registered AYUSH hospital",
+      "verified": true,
+      "bedsTotal": null,
+      "specialties": ["Ayurveda"],
+      "systems": ["ayurveda"],
+      "languages": ["English", "Malayalam", "Hindi"],
+      "erAvailable": false,
+      "lat": 11.0007,
+      "lng": 75.9963,
+      "reliability": 0.92,
+      "sourceId": "src_ncism",
+      "recordedAt": "2026-11-07"
+    },
+    {
+      "id": "fac_ay_03",
+      "kind": "ayush_centre",
+      "name": "National Institute of Homoeopathy",
+      "city": "Kolkata",
+      "accreditation": "Government of India institute",
+      "verified": true,
+      "bedsTotal": null,
+      "specialties": ["Homeopathy"],
+      "systems": ["homeopathy"],
+      "languages": ["English", "Bengali", "Hindi"],
+      "erAvailable": false,
+      "lat": 22.58,
+      "lng": 88.418,
+      "reliability": 0.88,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-08"
+    },
+    {
+      "id": "fac_ay_04",
+      "kind": "ayush_centre",
+      "name": "Morarji Desai National Institute of Yoga",
+      "city": "New Delhi",
+      "accreditation": "Government of India institute",
+      "verified": true,
+      "bedsTotal": null,
+      "specialties": ["Yoga"],
+      "systems": ["yoga"],
+      "languages": ["English", "Hindi"],
+      "erAvailable": false,
+      "lat": 28.6236,
+      "lng": 77.2145,
+      "reliability": 0.91,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-09"
+    },
+    {
+      "id": "fac_ay_05",
+      "kind": "ayush_centre",
+      "name": "National Institute of Naturopathy",
+      "city": "Pune",
+      "accreditation": "Government of India institute",
+      "verified": true,
+      "bedsTotal": null,
+      "specialties": ["Naturopathy"],
+      "systems": ["naturopathy"],
+      "languages": ["English", "Marathi", "Hindi"],
+      "erAvailable": false,
+      "lat": 18.531,
+      "lng": 73.878,
+      "reliability": 0.86,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-10"
+    },
+    {
+      "id": "fac_ay_06",
+      "kind": "ayush_centre",
+      "name": "Central Research Institute of Unani Medicine",
+      "city": "Hyderabad",
+      "accreditation": "Government research institute (CCRUM)",
+      "verified": true,
+      "bedsTotal": null,
+      "specialties": ["Unani"],
+      "systems": ["unani"],
+      "languages": ["English", "Urdu", "Hindi", "Telugu"],
+      "erAvailable": false,
+      "lat": 17.37,
+      "lng": 78.48,
+      "reliability": 0.87,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-11"
+    },
+    {
+      "id": "fac_ay_07",
+      "kind": "ayush_centre",
+      "name": "Sreedhareeyam Ayurvedic Hospital",
+      "city": "Koothattukulam",
+      "accreditation": "Registered AYUSH hospital",
+      "verified": true,
+      "bedsTotal": null,
+      "specialties": ["Ayurveda"],
+      "systems": ["ayurveda"],
+      "languages": ["English", "Malayalam"],
+      "erAvailable": false,
+      "lat": 9.858,
+      "lng": 76.594,
+      "reliability": 0.89,
+      "sourceId": "src_ncism",
+      "recordedAt": "2026-11-12"
+    },
+    {
+      "id": "fac_ay_08",
+      "kind": "ayush_centre",
+      "name": "Aligarh Unani Medical College",
+      "city": "Aligarh",
+      "accreditation": "Registered AYUSH college hospital",
+      "verified": true,
+      "bedsTotal": null,
+      "specialties": ["Unani"],
+      "systems": ["unani"],
+      "languages": ["English", "Urdu", "Hindi"],
+      "erAvailable": false,
+      "lat": 27.913,
+      "lng": 78.078,
+      "reliability": 0.84,
+      "sourceId": "src_ncism",
+      "recordedAt": "2026-11-13"
+    },
+    {
+      "id": "fac_ay_09",
+      "kind": "ayush_centre",
+      "name": "National Institute of Siddha",
+      "city": "Chennai",
+      "accreditation": "Government of India institute",
+      "verified": true,
+      "bedsTotal": null,
+      "specialties": ["Siddha"],
+      "systems": ["siddha"],
+      "languages": ["English", "Tamil"],
+      "erAvailable": false,
+      "lat": 12.9227,
+      "lng": 80.101,
+      "reliability": 0.9,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-14"
+    }
+  ],
+  "capacityUpdates": [
+    {
+      "facilityId": "fac_01",
+      "band": "medium",
+      "channel": "whatsapp",
+      "ageHours": 5,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_02",
+      "band": "high",
+      "channel": "whatsapp",
+      "ageHours": 20,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_06",
+      "band": "low",
+      "channel": "whatsapp",
+      "ageHours": 30,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_07",
+      "band": "medium",
+      "channel": "whatsapp",
+      "ageHours": 9,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_08",
+      "band": "high",
+      "channel": "whatsapp",
+      "ageHours": 2,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_09",
+      "band": "medium",
+      "channel": "whatsapp",
+      "ageHours": 50,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_10",
+      "band": "low",
+      "channel": "whatsapp",
+      "ageHours": 14,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_11",
+      "band": "high",
+      "channel": "whatsapp",
+      "ageHours": 7,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_12",
+      "band": "medium",
+      "channel": "whatsapp",
+      "ageHours": 90,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_13",
+      "band": "medium",
+      "channel": "whatsapp",
+      "ageHours": 26,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_14",
+      "band": "high",
+      "channel": "whatsapp",
+      "ageHours": 3,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_15",
+      "band": "low",
+      "channel": "whatsapp",
+      "ageHours": 41,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_16",
+      "band": "medium",
+      "channel": "whatsapp",
+      "ageHours": 12,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_17",
+      "band": "high",
+      "channel": "whatsapp",
+      "ageHours": 6,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_18",
+      "band": "medium",
+      "channel": "whatsapp",
+      "ageHours": 33,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_19",
+      "band": "medium",
+      "channel": "whatsapp",
+      "ageHours": 8,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_20",
+      "band": "low",
+      "channel": "whatsapp",
+      "ageHours": 19,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_21",
+      "band": "high",
+      "channel": "whatsapp",
+      "ageHours": 4,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_22",
+      "band": "medium",
+      "channel": "whatsapp",
+      "ageHours": 120,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_23",
+      "band": "full",
+      "channel": "whatsapp",
+      "ageHours": 11,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_ay_01",
+      "band": "medium",
+      "channel": "whatsapp",
+      "ageHours": 10,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_ay_02",
+      "band": "high",
+      "channel": "whatsapp",
+      "ageHours": 4,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_ay_03",
+      "band": "low",
+      "channel": "whatsapp",
+      "ageHours": 28,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_ay_04",
+      "band": "high",
+      "channel": "whatsapp",
+      "ageHours": 16,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_ay_05",
+      "band": "medium",
+      "channel": "whatsapp",
+      "ageHours": 60,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_ay_06",
+      "band": "medium",
+      "channel": "whatsapp",
+      "ageHours": 8,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_ay_07",
+      "band": "low",
+      "channel": "whatsapp",
+      "ageHours": 22,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_ay_08",
+      "band": "high",
+      "channel": "whatsapp",
+      "ageHours": 36,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    },
+    {
+      "facilityId": "fac_ay_09",
+      "band": "medium",
+      "channel": "whatsapp",
+      "ageHours": 13,
+      "note": "Coordinator update",
+      "sourceId": "src_whatsapp"
+    }
+  ],
+  "doctors": [
+    {
+      "id": "doc_01",
+      "name": "Dr. A. Sharma",
+      "specialty": "Cardiology",
+      "facilityId": "fac_01",
+      "languages": ["English", "Tamil", "Hindi"],
+      "experienceYears": 18,
+      "verificationLevel": 4,
+      "registryName": "National Medical Commission (NMC SIM-0001)",
+      "sourceId": "src_credential",
+      "recordedAt": "2026-11-10"
+    },
+    {
+      "id": "doc_02",
+      "name": "Dr. R. Kapoor",
+      "specialty": "Orthopaedics",
+      "facilityId": "fac_06",
+      "languages": ["English", "Hindi"],
+      "experienceYears": 16,
+      "verificationLevel": 3,
+      "registryName": "National Medical Commission (NMC SIM-0002)",
+      "sourceId": "src_nmc",
+      "recordedAt": "2026-11-11"
+    },
+    {
+      "id": "doc_03",
+      "name": "Dr. S. Trehan",
+      "specialty": "Cardiothoracic surgery",
+      "facilityId": "fac_08",
+      "languages": ["English", "Hindi"],
+      "experienceYears": 22,
+      "verificationLevel": 4,
+      "registryName": "National Medical Commission (NMC SIM-0003)",
+      "sourceId": "src_credential",
+      "recordedAt": "2026-11-12"
+    },
+    {
+      "id": "doc_04",
+      "name": "Dr. P. Sen",
+      "specialty": "Internal medicine",
+      "facilityId": "fac_09",
+      "languages": ["English", "Hindi"],
+      "experienceYears": 14,
+      "verificationLevel": 0,
+      "registryName": "National Medical Commission (NMC SIM-0004)",
+      "sourceId": "src_self",
+      "recordedAt": "2026-11-13"
+    },
+    {
+      "id": "doc_05",
+      "name": "Dr. M. Advani",
+      "specialty": "Oncology",
+      "facilityId": "fac_10",
+      "languages": ["English", "Hindi", "Marathi"],
+      "experienceYears": 20,
+      "verificationLevel": 2,
+      "registryName": "National Medical Commission (NMC SIM-0005)",
+      "sourceId": "src_nmc",
+      "recordedAt": "2026-11-14"
+    },
+    {
+      "id": "doc_06",
+      "name": "Dr. N. Patel",
+      "specialty": "Emergency medicine",
+      "facilityId": "fac_12",
+      "languages": ["English", "Gujarati", "Hindi"],
+      "experienceYears": 12,
+      "verificationLevel": 4,
+      "registryName": "National Medical Commission (NMC SIM-0006)",
+      "sourceId": "src_credential",
+      "recordedAt": "2026-11-15"
+    },
+    {
+      "id": "doc_13",
+      "name": "Dr. V. Krishnaswamy",
+      "specialty": "Neurology",
+      "facilityId": "fac_14",
+      "languages": ["English", "Tamil"],
+      "experienceYears": 24,
+      "verificationLevel": 4,
+      "registryName": "National Medical Commission (NMC SIM-0013)",
+      "sourceId": "src_credential",
+      "recordedAt": "2026-11-16"
+    },
+    {
+      "id": "doc_14",
+      "name": "Dr. F. D'Souza",
+      "specialty": "Surgical oncology",
+      "facilityId": "fac_15",
+      "languages": ["English", "Hindi", "Marathi"],
+      "experienceYears": 19,
+      "verificationLevel": 3,
+      "registryName": "National Medical Commission (NMC SIM-0014)",
+      "sourceId": "src_nmc",
+      "recordedAt": "2026-11-17"
+    },
+    {
+      "id": "doc_15",
+      "name": "Dr. T. Menon",
+      "specialty": "Cardiology",
+      "facilityId": "fac_16",
+      "languages": ["English", "Malayalam"],
+      "experienceYears": 17,
+      "verificationLevel": 3,
+      "registryName": "National Medical Commission (NMC SIM-0015)",
+      "sourceId": "src_nmc",
+      "recordedAt": "2026-11-18"
+    },
+    {
+      "id": "doc_16",
+      "name": "Dr. G. Singh",
+      "specialty": "Bone marrow transplant",
+      "facilityId": "fac_17",
+      "languages": ["English", "Hindi", "Punjabi"],
+      "experienceYears": 21,
+      "verificationLevel": 4,
+      "registryName": "National Medical Commission (NMC SIM-0016)",
+      "sourceId": "src_credential",
+      "recordedAt": "2026-11-19"
+    }
+  ],
+  "ayushPractitioners": [
+    {
+      "id": "doc_07",
+      "name": "Vaidya P. Namboodiri",
+      "system": "ayurveda",
+      "registry": "NCISM",
+      "verificationLevel": 4,
+      "facilityId": "fac_ay_01",
+      "sourceId": "src_credential",
+      "recordedAt": "2026-11-08"
+    },
+    {
+      "id": "doc_08",
+      "name": "Vaidya K. Warrier",
+      "system": "ayurveda",
+      "registry": "NCISM",
+      "verificationLevel": 3,
+      "facilityId": "fac_ay_02",
+      "sourceId": "src_ncism",
+      "recordedAt": "2026-11-09"
+    },
+    {
+      "id": "doc_09",
+      "name": "Vaidya S. Sharma",
+      "system": "ayurveda",
+      "registry": "NCISM",
+      "verificationLevel": 3,
+      "facilityId": "fac_ay_01",
+      "sourceId": "src_ncism",
+      "recordedAt": "2026-11-10"
+    },
+    {
+      "id": "doc_10",
+      "name": "Vaidya M. Menon",
+      "system": "ayurveda",
+      "registry": "NCISM",
+      "verificationLevel": 3,
+      "facilityId": "fac_ay_02",
+      "sourceId": "src_ncism",
+      "recordedAt": "2026-11-11"
+    },
+    {
+      "id": "doc_11",
+      "name": "Dr. J. Banerjee (BHMS)",
+      "system": "homeopathy",
+      "registry": "NCH",
+      "verificationLevel": 3,
+      "facilityId": "fac_ay_03",
+      "sourceId": "src_nch",
+      "recordedAt": "2026-11-12"
+    },
+    {
+      "id": "doc_12",
+      "name": "Dr. V. Rao (BHMS)",
+      "system": "homeopathy",
+      "registry": "NCH",
+      "verificationLevel": 3,
+      "facilityId": "fac_ay_03",
+      "sourceId": "src_nch",
+      "recordedAt": "2026-11-13"
+    },
+    {
+      "id": "doc_17",
+      "name": "Yog Acharya R. Mishra",
+      "system": "yoga",
+      "registry": "Ministry of AYUSH",
+      "verificationLevel": 3,
+      "facilityId": "fac_ay_04",
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-14"
+    },
+    {
+      "id": "doc_18",
+      "name": "Dr. A. Kulkarni (Naturopathy)",
+      "system": "naturopathy",
+      "registry": "Ministry of AYUSH",
+      "verificationLevel": 3,
+      "facilityId": "fac_ay_05",
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-15"
+    },
+    {
+      "id": "doc_19",
+      "name": "Hakeem Z. Ahmed",
+      "system": "unani",
+      "registry": "CCRUM",
+      "verificationLevel": 3,
+      "facilityId": "fac_ay_06",
+      "sourceId": "src_ncism",
+      "recordedAt": "2026-11-16"
+    },
+    {
+      "id": "doc_20",
+      "name": "Dr. S. Ghosh (BHMS, Paeds)",
+      "system": "homeopathy",
+      "registry": "NCH",
+      "verificationLevel": 1,
+      "facilityId": "fac_ay_03",
+      "sourceId": "src_self",
+      "recordedAt": "2026-11-17"
+    },
+    {
+      "id": "doc_21",
+      "name": "Vaidya L. Pillai",
+      "system": "ayurveda",
+      "registry": "NCISM",
+      "verificationLevel": 3,
+      "facilityId": "fac_ay_07",
+      "sourceId": "src_ncism",
+      "recordedAt": "2026-11-18"
+    },
+    {
+      "id": "doc_22",
+      "name": "Hakeem F. Khan",
+      "system": "unani",
+      "registry": "CCRUM",
+      "verificationLevel": 0,
+      "facilityId": "fac_ay_08",
+      "sourceId": "src_self",
+      "recordedAt": "2026-11-19"
+    },
+    {
+      "id": "doc_23",
+      "name": "Dr. K. Velan (BSMS)",
+      "system": "siddha",
+      "registry": "NCISM",
+      "verificationLevel": 3,
+      "facilityId": "fac_ay_09",
+      "sourceId": "src_ncism",
+      "recordedAt": "2026-11-21"
+    }
+  ],
+  "treatments": [
+    {
+      "id": "trt_02",
+      "name": "Total knee replacement",
+      "system": "allopathy",
+      "description": "Surgical replacement of diseased knee joint surfaces with metal and polyethylene components to relieve pain and restore mobility.",
+      "typicalDays": 5,
+      "keywords": [
+        "knee replacement",
+        "knee surgery",
+        "TKR",
+        "knee",
+        "orthopaedic",
+        "joint replacement"
+      ],
+      "requiredSpecialties": ["Orthopaedics"],
+      "relatedSpecialties": ["Robotic joint surgery"],
+      "requiredRecords": [
+        "Knee X-ray or MRI (last 6 months)",
+        "Blood tests (CBC, kidney function, HbA1c)",
+        "ECG and cardiac fitness note",
+        "Current medication list"
+      ],
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-05"
+    },
+    {
+      "id": "trt_01",
+      "name": "Coronary artery bypass grafting (CABG)",
+      "system": "allopathy",
+      "description": "Surgical procedure to restore blood flow to heart muscle by bypassing blocked coronary arteries.",
+      "typicalDays": 10,
+      "keywords": ["CABG", "heart bypass", "cardiac surgery", "bypass"],
+      "requiredSpecialties": ["Cardiothoracic surgery", "Cardiac surgery"],
+      "relatedSpecialties": ["Cardiology"],
+      "requiredRecords": [
+        "Coronary angiography report",
+        "Echocardiogram report",
+        "Blood tests (CBC, kidney function, HbA1c)",
+        "Current medication list"
+      ],
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-05"
+    },
+    {
+      "id": "trt_03",
+      "name": "In vitro fertilisation (IVF)",
+      "system": "allopathy",
+      "description": "Assisted reproductive technology procedure involving ovarian stimulation, egg retrieval, fertilization and embryo transfer.",
+      "typicalDays": 21,
+      "keywords": ["IVF", "fertility", "assisted reproduction"],
+      "requiredSpecialties": ["Reproductive medicine"],
+      "relatedSpecialties": ["Obstetrics and gynaecology"],
+      "requiredRecords": [
+        "Hormone profile (AMH, FSH, LH)",
+        "Pelvic ultrasound report",
+        "Partner semen analysis",
+        "Summary of any previous fertility treatment"
+      ],
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-05"
+    },
+    {
+      "id": "trt_06",
+      "name": "Cataract surgery",
+      "system": "allopathy",
+      "description": "Removal of the clouded natural lens and replacement with an artificial intraocular lens (IOL) to restore vision.",
+      "typicalDays": 1,
+      "keywords": ["cataract", "eye surgery", "IOL", "lens replacement", "ophthalmology"],
+      "requiredSpecialties": ["Ophthalmology"],
+      "relatedSpecialties": [],
+      "requiredRecords": [
+        "Eye examination report",
+        "Biometry (A-scan) report",
+        "Blood sugar report"
+      ],
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-05"
+    },
+    {
+      "id": "trt_07",
+      "name": "Liver transplant",
+      "system": "allopathy",
+      "description": "Surgical replacement of a diseased liver with a healthy donor liver, performed at specialized transplant centres.",
+      "typicalDays": 21,
+      "keywords": ["liver transplant", "organ transplant", "hepatic surgery", "cirrhosis"],
+      "requiredSpecialties": ["Organ transplant"],
+      "relatedSpecialties": ["Gastroenterology"],
+      "requiredRecords": [
+        "Liver function tests",
+        "Abdominal CT or MRI report",
+        "Hepatologist referral letter",
+        "Donor details (if a living donor is planned)"
+      ],
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-05"
+    },
+    {
+      "id": "trt_08",
+      "name": "Hip replacement",
+      "system": "allopathy",
+      "description": "Surgical procedure to replace a damaged hip joint with a prosthetic implant, restoring mobility and reducing pain.",
+      "typicalDays": 5,
+      "keywords": [
+        "hip replacement",
+        "THR",
+        "total hip replacement",
+        "hip surgery",
+        "joint replacement"
+      ],
+      "requiredSpecialties": ["Orthopaedics"],
+      "relatedSpecialties": ["Robotic joint surgery"],
+      "requiredRecords": [
+        "Hip X-ray or MRI (last 6 months)",
+        "Blood tests (CBC, kidney function, HbA1c)",
+        "ECG and cardiac fitness note",
+        "Current medication list"
+      ],
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-05"
+    },
+    {
+      "id": "trt_04",
+      "name": "Panchakarma (AYUSH service listing)",
+      "system": "ayurveda",
+      "description": "Traditional Ayurvedic cleansing and constitutional revitalization practices conducted under registered Vaidya supervision.",
+      "typicalDays": 14,
+      "keywords": ["panchakarma", "ayurveda", "traditional wellness", "shodhana", "ayush"],
+      "requiredSpecialties": [],
+      "relatedSpecialties": [],
+      "requiredRecords": ["Brief health summary from your doctor", "Current medication list"],
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-05"
+    },
+    {
+      "id": "trt_05",
+      "name": "Homeopathy consultation",
+      "system": "homeopathy",
+      "description": "Individualized homeopathic evaluation and constitutional case study with a registered practitioner.",
+      "typicalDays": 1,
+      "keywords": ["homeopathy", "constitutional consultation", "homeopathic", "ayush"],
+      "requiredSpecialties": [],
+      "relatedSpecialties": [],
+      "requiredRecords": ["Brief health summary from your doctor", "Current medication list"],
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-05"
+    },
+    {
+      "id": "trt_09",
+      "name": "Yoga & naturopathy wellness retreat",
+      "system": "yoga",
+      "description": "Structured therapeutic yoga, pranayama, and naturopathy program for holistic wellness under registered yoga instructors.",
+      "typicalDays": 7,
+      "keywords": ["yoga", "naturopathy", "wellness", "pranayama", "ayush", "holistic"],
+      "requiredSpecialties": [],
+      "relatedSpecialties": [],
+      "requiredRecords": ["Brief health summary from your doctor", "Current medication list"],
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-05"
+    },
+    {
+      "id": "trt_10",
+      "name": "Unani consultation & herbal formulation",
+      "system": "unani",
+      "description": "Traditional Unani medicine consultation and prescription of classical herbal-mineral formulations by a registered Hakeem.",
+      "typicalDays": 7,
+      "keywords": ["unani", "hakeem", "herbal medicine", "tibb", "ayush"],
+      "requiredSpecialties": [],
+      "relatedSpecialties": [],
+      "requiredRecords": ["Brief health summary from your doctor", "Current medication list"],
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-05"
+    },
+    {
+      "id": "trt_11",
+      "name": "Siddha consultation & varmam therapy",
+      "system": "siddha",
+      "description": "Consultation with a registered Siddha physician and a course of varmam (pressure-point) therapy, as described in classical Tamil Siddha texts.",
+      "typicalDays": 7,
+      "keywords": ["siddha", "varmam", "tamil medicine", "traditional"],
+      "requiredSpecialties": [],
+      "relatedSpecialties": [],
+      "requiredRecords": ["Brief health summary from your doctor", "Current medication list"],
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-05"
+    }
+  ],
+  "packages": [
+    {
+      "id": "pkg_02",
+      "treatmentId": "trt_02",
+      "priceUSD": 5500,
+      "isAssumption": true,
+      "inclusions": [
+        "Single room accommodation (5 nights)",
+        "Orthopaedic surgeon and surgical team fees",
+        "Operating theatre and anaesthesia charges",
+        "US-FDA approved knee prosthesis component",
+        "Routine pre-op diagnostics and post-op physiotherapy"
+      ],
+      "exclusions": [
+        "Unforeseen complications and intensive care extension",
+        "Specialized revision implants if clinically required",
+        "International travel, visa and attendant accommodation",
+        "Personal incidentals and take-home medications beyond discharge"
+      ],
+      "stayDays": 5,
+      "facilityId": "fac_06",
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-12"
+    },
+    {
+      "id": "pkg_02b",
+      "treatmentId": "trt_02",
+      "priceUSD": 5100,
+      "isAssumption": true,
+      "inclusions": [
+        "Deluxe room accommodation (5 nights)",
+        "Consultant orthopaedic surgeon fees",
+        "Joint replacement implant components",
+        "Physiotherapy and in-hospital rehabilitation",
+        "Standard post-discharge follow-up review"
+      ],
+      "exclusions": [
+        "Custom navigation or robotic assistance surcharge",
+        "Pre-existing comorbidity management",
+        "Personal concierge and flight booking fees",
+        "Re-admission for unrelated post-discharge issues"
+      ],
+      "stayDays": 5,
+      "facilityId": "fac_09",
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-13"
+    },
+    {
+      "id": "pkg_01",
+      "treatmentId": "trt_01",
+      "priceUSD": 7000,
+      "isAssumption": true,
+      "inclusions": [
+        "Cardiac surgery suite and bypass perfusionist",
+        "Cardiothoracic surgical team fees",
+        "Post-operative ICU stay (2 nights) and step-down room (5 nights)",
+        "Standard diagnostics, blood work and intra-op supplies",
+        "Initial post-op rehabilitation and cardiology review"
+      ],
+      "exclusions": [
+        "Emergency revision or secondary surgical exploration",
+        "Unlisted specialized cardiac medications",
+        "Long-term post-discharge blood thinners",
+        "Attendant accommodation and travel arrangements"
+      ],
+      "stayDays": 7,
+      "facilityId": "fac_01",
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-14"
+    },
+    {
+      "id": "pkg_03",
+      "treatmentId": "trt_03",
+      "priceUSD": 4200,
+      "isAssumption": true,
+      "inclusions": [
+        "Cycle monitoring ultrasound scans and blood hormonal profiles",
+        "Oocyte retrieval and embryology laboratory culture",
+        "Single fresh embryo transfer procedure",
+        "Consultation with reproductive endocrinologist",
+        "Day-care procedure room charges"
+      ],
+      "exclusions": [
+        "Intracytoplasmic sperm injection (ICSI) or PGT-A testing",
+        "Embryo cryopreservation and annual storage fees",
+        "Donor gamete procurement or surrogacy arrangements",
+        "Extended luteal phase supportive medication packages"
+      ],
+      "stayDays": 21,
+      "facilityId": "fac_08",
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-15"
+    },
+    {
+      "id": "pkg_04",
+      "treatmentId": "trt_01",
+      "priceUSD": 6800,
+      "isAssumption": true,
+      "inclusions": [
+        "Operating suite and heart-lung apparatus usage",
+        "Chief cardiothoracic surgeon and anaesthesia team",
+        "Coronary care unit (CCU) and private room stay (8 nights)",
+        "Standard laboratory profiling and chest physiotherapy",
+        "Pre-discharge cardiac rehabilitation briefing"
+      ],
+      "exclusions": [
+        "Emergency balloon pump or ECMO support",
+        "Blood bank cross-matching units beyond 2 units",
+        "Private nurse attendance outside CCU hours",
+        "International attendant airfare and transit"
+      ],
+      "stayDays": 8,
+      "facilityId": "fac_08",
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-16"
+    },
+    {
+      "id": "pkg_05",
+      "treatmentId": "trt_06",
+      "priceUSD": 1200,
+      "isAssumption": true,
+      "inclusions": [
+        "Phacoemulsification with foldable IOL (single eye)",
+        "Pre-operative biometry and keratometry",
+        "Surgeon and OT charges",
+        "Eye drops for post-operative week"
+      ],
+      "exclusions": [
+        "Premium toric or multifocal IOL upgrade",
+        "Bilateral simultaneous surgery surcharge",
+        "Specialist optics prescription and spectacles",
+        "International travel and accommodation"
+      ],
+      "stayDays": 1,
+      "facilityId": "fac_01",
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-17"
+    },
+    {
+      "id": "pkg_06",
+      "treatmentId": "trt_07",
+      "priceUSD": 28000,
+      "isAssumption": true,
+      "inclusions": [
+        "Liver transplant surgery (deceased or living donor)",
+        "ICU stay (7 nights) and ward stay (14 nights)",
+        "Hepato-biliary surgical team and anaesthesia",
+        "Standard immunosuppression protocol (induction phase)",
+        "Post-operative liver function monitoring and dietitian support"
+      ],
+      "exclusions": [
+        "Living donor evaluation, surgery and recovery",
+        "Long-term immunosuppressant medication (post-discharge)",
+        "Donor organ procurement logistics and transport",
+        "Re-transplantation in case of primary non-function"
+      ],
+      "stayDays": 21,
+      "facilityId": "fac_07",
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-18"
+    },
+    {
+      "id": "pkg_07",
+      "treatmentId": "trt_08",
+      "priceUSD": 5800,
+      "isAssumption": true,
+      "inclusions": [
+        "Total hip replacement (cemented or cementless implant)",
+        "Orthopaedic surgeon, assistant and anaesthesia team",
+        "Single room accommodation (5 nights)",
+        "Standard X-rays and routine blood panel",
+        "Post-operative physiotherapy and discharge instructions"
+      ],
+      "exclusions": [
+        "Custom or revision hip implants",
+        "Blood transfusion beyond 2 units",
+        "Pre-existing joint infection management",
+        "International travel, visa and hotel stay"
+      ],
+      "stayDays": 5,
+      "facilityId": "fac_11",
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-19"
+    },
+    {
+      "id": "pkg_08",
+      "treatmentId": "trt_02",
+      "priceUSD": 4950,
+      "isAssumption": true,
+      "inclusions": [
+        "Bilateral knee replacement (both knees, staged)",
+        "Robotic-assisted navigation surcharge included",
+        "Single room accommodation (7 nights)",
+        "Orthopaedic implants (standard grade)",
+        "Physiotherapy — 10 sessions inpatient"
+      ],
+      "exclusions": [
+        "Premium revision implants",
+        "Extended physiotherapy beyond discharge",
+        "Companion room",
+        "International airfare and visa"
+      ],
+      "stayDays": 7,
+      "facilityId": "fac_11",
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-20"
+    },
+    {
+      "id": "pkg_09",
+      "treatmentId": "trt_01",
+      "priceUSD": 6500,
+      "isAssumption": true,
+      "inclusions": [
+        "CABG via mini-thoracotomy (minimally invasive option)",
+        "Cardiac surgical and perfusion team",
+        "CCU (2 nights) and standard room (6 nights)",
+        "Pre-operative echo, angiography review and ECG",
+        "Cardiac physiotherapy and dietary counseling"
+      ],
+      "exclusions": [
+        "Coronary angiography pre-admission",
+        "Pacemaker or IABP if required",
+        "Blood products beyond standard provision",
+        "International travel and visa"
+      ],
+      "stayDays": 8,
+      "facilityId": "fac_11",
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-21"
+    },
+    {
+      "id": "pkg_10",
+      "treatmentId": "trt_06",
+      "priceUSD": 1400,
+      "isAssumption": true,
+      "inclusions": [
+        "Bilateral cataract surgery (sequential, two visits)",
+        "Premium monofocal IOL (bilateral)",
+        "Pre-operative biometry and keratometry both eyes",
+        "Surgeon and OT charges (two procedures)",
+        "Post-operative review (2 visits)"
+      ],
+      "exclusions": [
+        "Premium multifocal or extended depth-of-focus IOL",
+        "LASIK or corneal refractive co-procedure",
+        "Spectacle prescription and lenses",
+        "International travel and accommodation"
+      ],
+      "stayDays": 2,
+      "facilityId": "fac_16",
+      "sourceId": "src_pricelist",
+      "recordedAt": "2026-11-22"
+    }
+  ],
+  "ayushPrograms": [
+    {
+      "id": "prg_ayu_01",
+      "treatmentId": "trt_04",
+      "name": "Panchakarma, 14-day residential program",
+      "system": "ayurveda",
+      "days": 14,
+      "inclusions": [
+        "Initial consultation and daily pulse evaluation by a Vaidya",
+        "Daily traditional snehana and swedana body therapies",
+        "Herbal decoctions prepared per classical formulations",
+        "Residential room and satvik dietary regimen"
+      ],
+      "practitionerIds": ["doc_07", "doc_08"],
+      "safetyNote": "Traditional wellness stay. Consult your primary physician regarding continuation of current prescribed medications.",
+      "evidenceLabelId": "ev_trad",
+      "evidenceNote": "Classical observational texts",
+      "priceUSD": 1800,
+      "isAssumption": true,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-14"
+    },
+    {
+      "id": "prg_ayu_02",
+      "treatmentId": "trt_04",
+      "name": "Panchakarma, 21-day intensive program",
+      "system": "ayurveda",
+      "days": 21,
+      "inclusions": [
+        "Comprehensive constitution evaluation by registered Vaidyas",
+        "Structured preparatory and classical eliminative routines",
+        "Daily yoga, pranayama and lifestyle counseling",
+        "Supervised residential accommodation and herbal teas"
+      ],
+      "practitionerIds": ["doc_09", "doc_10"],
+      "safetyNote": "Traditional wellness stay. Not an emergency or acute-care service.",
+      "evidenceLabelId": "ev_trad",
+      "evidenceNote": "Classical observational texts",
+      "priceUSD": 2600,
+      "isAssumption": true,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-15"
+    },
+    {
+      "id": "prg_ayu_03",
+      "treatmentId": "trt_04",
+      "name": "Rasayana wellness stay, 7 days",
+      "system": "ayurveda",
+      "days": 7,
+      "inclusions": [
+        "Constitutional assessment by institutional Vaidya",
+        "Traditional revitalizing body therapies and herbal oils",
+        "Daily meditation and satvik nutrition plan",
+        "Centre stay and wellness counseling"
+      ],
+      "practitionerIds": ["doc_07", "doc_09"],
+      "safetyNote": "Traditional practice; not a substitute for clinical diagnostics or acute medical care.",
+      "evidenceLabelId": "ev_trad",
+      "evidenceNote": "Classical observational texts",
+      "priceUSD": 900,
+      "isAssumption": true,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-16"
+    },
+    {
+      "id": "prg_hom_01",
+      "treatmentId": "trt_05",
+      "name": "Homeopathy consultation program, 7 days",
+      "system": "homeopathy",
+      "days": 7,
+      "inclusions": [
+        "Detailed initial case-taking by a registered homeopathic practitioner",
+        "Constitutional repertorisation and analysis",
+        "Structured follow-up review on day 7"
+      ],
+      "practitionerIds": ["doc_11"],
+      "safetyNote": "Listed as a consultation service category. Do not discontinue evidence-based conventional therapies.",
+      "evidenceLabelId": "ev_none",
+      "evidenceNote": "",
+      "priceUSD": 250,
+      "isAssumption": true,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-17"
+    },
+    {
+      "id": "prg_hom_02",
+      "treatmentId": "trt_05",
+      "name": "Homeopathy consultation program, 14 days",
+      "system": "homeopathy",
+      "days": 14,
+      "inclusions": [
+        "In-depth constitutional intake and biographical profile",
+        "Repertory review by registered practitioner",
+        "Two sequential follow-up consultations"
+      ],
+      "practitionerIds": ["doc_12"],
+      "safetyNote": "Listed as a consultation service category. Do not discontinue evidence-based conventional therapies.",
+      "evidenceLabelId": "ev_none",
+      "evidenceNote": "",
+      "priceUSD": 400,
+      "isAssumption": true,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-18"
+    },
+    {
+      "id": "prg_yoga_01",
+      "treatmentId": "trt_09",
+      "name": "Yoga & naturopathy wellness retreat, 7 days",
+      "system": "yoga",
+      "days": 7,
+      "inclusions": [
+        "Daily structured asana and pranayama sessions",
+        "Naturopathy hydrotherapy and mud therapy",
+        "Diet counseling and satvik meal plan",
+        "Residential accommodation at centre"
+      ],
+      "practitionerIds": ["doc_17"],
+      "safetyNote": "Suitable as a complementary wellness program. Not a treatment for acute or serious medical conditions.",
+      "evidenceLabelId": "ev_rct",
+      "evidenceNote": "Trials of yoga for stress and musculoskeletal symptoms",
+      "priceUSD": 700,
+      "isAssumption": true,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-19"
+    },
+    {
+      "id": "prg_yoga_02",
+      "treatmentId": "trt_09",
+      "name": "Therapeutic yoga for chronic back pain, 10 days",
+      "system": "yoga",
+      "days": 10,
+      "inclusions": [
+        "Personalized asana protocol for lumbar and cervical care",
+        "Daily pranayama and relaxation techniques",
+        "Nutritional counseling and lifestyle assessment",
+        "Supervised residential stay"
+      ],
+      "practitionerIds": ["doc_17", "doc_18"],
+      "safetyNote": "Consult your orthopaedic consultant before enrolling if you have a diagnosed disc prolapse or surgical implant.",
+      "evidenceLabelId": "ev_rct",
+      "evidenceNote": "Trials of yoga for chronic low-back pain",
+      "priceUSD": 950,
+      "isAssumption": true,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-20"
+    },
+    {
+      "id": "prg_unani_01",
+      "treatmentId": "trt_10",
+      "name": "Unani herbal consultation, 7 days",
+      "system": "unani",
+      "days": 7,
+      "inclusions": [
+        "Initial Mizaj (temperament) assessment by registered Hakeem",
+        "Prescription of classical Unani herbal-mineral compound",
+        "Regimenal therapy (Ilaj-bil-Tadbeer) sessions",
+        "Follow-up consultation on day 7"
+      ],
+      "practitionerIds": ["doc_19"],
+      "safetyNote": "Do not discontinue prescription medicines without your treating physician's advice. Some classical Unani mineral preparations are not recommended alongside modern anticoagulants.",
+      "evidenceLabelId": "ev_trad",
+      "evidenceNote": "Classical Unani texts; limited trials",
+      "priceUSD": 350,
+      "isAssumption": true,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-21"
+    },
+    {
+      "id": "prg_ayu_04",
+      "treatmentId": "trt_04",
+      "name": "Shirodhara stress-relief program, 5 days",
+      "system": "ayurveda",
+      "days": 5,
+      "inclusions": [
+        "Daily shirodhara (continuous warm oil stream) session",
+        "Abhyanga full-body oil massage",
+        "Consultation with Vaidya on day 1",
+        "Herbal teas and satvik dietary support"
+      ],
+      "practitionerIds": ["doc_08", "doc_10"],
+      "safetyNote": "Not suitable for patients with active scalp infections, recent head trauma, or certain neurological conditions. Seek Vaidya clearance first.",
+      "evidenceLabelId": "ev_obs",
+      "evidenceNote": "Observational studies on Shirodhara and anxiety symptoms",
+      "priceUSD": 600,
+      "isAssumption": true,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-22"
+    },
+    {
+      "id": "prg_hom_03",
+      "treatmentId": "trt_05",
+      "name": "Paediatric homeopathy assessment, 3 days",
+      "system": "homeopathy",
+      "days": 3,
+      "inclusions": [
+        "Detailed child constitutional case-taking",
+        "Miasmatic analysis and remedy selection",
+        "Parent guidance session on dose management"
+      ],
+      "practitionerIds": ["doc_20"],
+      "safetyNote": "Do not use as a substitute for childhood vaccinations or evidence-based paediatric care. Consult your child's paediatrician.",
+      "evidenceLabelId": "ev_none",
+      "evidenceNote": "",
+      "priceUSD": 150,
+      "isAssumption": true,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-23"
+    },
+    {
+      "id": "prg_sid_01",
+      "treatmentId": "trt_11",
+      "name": "Siddha varmam therapy course, 7 days",
+      "system": "siddha",
+      "days": 7,
+      "inclusions": [
+        "Initial consultation with pulse (naadi) assessment",
+        "Daily varmam pressure-point sessions",
+        "Dietary guidance as per Siddha tradition",
+        "Non-residential: stay arranged separately"
+      ],
+      "practitionerIds": ["doc_23"],
+      "safetyNote": "Traditional practice. Tell your primary physician about any herbal preparations and keep taking prescribed medicines unless your own doctor advises otherwise.",
+      "evidenceLabelId": "ev_trad",
+      "evidenceNote": "Classical Tamil Siddha texts",
+      "priceUSD": 400,
+      "isAssumption": true,
+      "sourceId": "src_ayush",
+      "recordedAt": "2026-11-24"
+    }
+  ],
+  "travelGuidance": [
+    {
+      "id": "v-medical",
+      "category": "visa",
+      "title": "e-Medical visa",
+      "summary": "For patients travelling to India for medical care at a recognised hospital.",
+      "points": [
+        "Apply online before travel on the official Indian visa portal",
+        "Usually needs a letter from the Indian hospital",
+        "Check the allowed number of entries and length of stay for your nationality"
+      ],
+      "isAyush": false,
+      "sourceId": "src_visa",
+      "recordedAt": "2026-11-18"
+    },
+    {
+      "id": "v-attendant",
+      "category": "visa",
+      "title": "e-Medical attendant visa",
+      "summary": "For family members or carers travelling with the patient.",
+      "points": [
+        "Linked to the patient's e-Medical visa",
+        "Check how many attendants are allowed for your case"
+      ],
+      "isAyush": false,
+      "sourceId": "src_visa",
+      "recordedAt": "2026-11-19"
+    },
+    {
+      "id": "v-ayush",
+      "category": "visa",
+      "title": "AYUSH visa explainer",
+      "summary": "A visa category for foreign nationals seeking care under Indian traditional systems such as Ayurveda, yoga, unani, siddha, sowa-rigpa and homeopathy.",
+      "points": [
+        "Intended for care at recognised AYUSH centres and hospitals",
+        "Usually needs a letter from the AYUSH centre",
+        "Eligibility, documents and duration vary; confirm on the official portal",
+        "India restructured its visa categories in 2026 and kept separate provisions for medical and AYUSH care; partners confirm the current rules for each patient"
+      ],
+      "isAyush": true,
+      "sourceId": "src_mea",
+      "recordedAt": "2026-11-20"
+    },
+    {
+      "id": "s-recovery",
+      "category": "stay",
+      "title": "Recovery stay near the hospital",
+      "summary": "Many patients stay a few nights close to the hospital after discharge for follow-up visits.",
+      "points": [
+        "Choose a step-free room near lifts",
+        "Ask the hospital which follow-up dates to plan around",
+        "Keep your discharge summary with you"
+      ],
+      "isAyush": false,
+      "sourceId": "src_partner",
+      "recordedAt": "2026-11-21"
+    },
+    {
+      "id": "s-ayush-centre",
+      "category": "stay",
+      "title": "Staying at an AYUSH centre",
+      "summary": "Residential programs often include accommodation at the centre.",
+      "points": [
+        "Confirm whether rooms are shared or private",
+        "Ask about diet rules during the program"
+      ],
+      "isAyush": false,
+      "sourceId": "src_partner",
+      "recordedAt": "2026-11-22"
+    },
+    {
+      "id": "tr-airport",
+      "category": "transfer",
+      "title": "Airport transfer",
+      "summary": "Arrange a pickup from the airport to your hotel or hospital.",
+      "points": [
+        "Share your flight number in advance",
+        "Ask for a wheelchair at the airport if you need one"
+      ],
+      "isAyush": false,
+      "sourceId": "src_partner",
+      "recordedAt": "2026-11-23"
+    },
+    {
+      "id": "tr-hospital",
+      "category": "transfer",
+      "title": "Hotel to hospital",
+      "summary": "Plan how you will reach the hospital for admission and follow-up visits.",
+      "points": [
+        "Save the hospital's international desk number",
+        "In an emergency, use the SOS button or call the emergency number"
+      ],
+      "isAyush": false,
+      "sourceId": "src_partner",
+      "recordedAt": "2026-11-24"
+    }
+  ]
+}

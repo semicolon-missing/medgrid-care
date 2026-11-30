@@ -1,42 +1,50 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowRight, Check, Plane } from "lucide-react";
-import { RouteError } from "@/components/medgrid/RouteError";
-import { BedsAvailable, EvidenceLabel, Price, SystemTag, VerifiedBadge } from "@/components/medgrid/labels";
-import { Card, PageShell } from "@/components/medgrid/ui";
+import { ArrowRight, Check, ChevronDown, FileCheck2, Plane, Scale } from "lucide-react";
+import type { RankedHospital, ScoringWeights } from "@shared/types";
+import {
+  CapacityBadge,
+  EvidenceLabel,
+  FacilityVerified,
+  Price,
+  SourceStamp,
+  SystemTag,
+  VerificationBadge,
+} from "@/components/medgrid/labels";
+import { Card, Notice, PageShell, fieldClass } from "@/components/medgrid/ui";
 import { buttonVariants } from "@/components/ui/button";
 import {
   data,
-  getHospital,
+  doctorsForFacility,
+  getFacility,
+  getPackage,
   getPractitioner,
   getTreatment,
-  packagesForTreatment,
   programsForTreatment,
   SYSTEM_LABEL,
 } from "@/data";
+import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/treatments/$treatmentId")({
+  validateSearch: (s: Record<string, unknown>): { arrival?: string | undefined } => ({
+    arrival: typeof s["arrival"] === "string" ? s["arrival"] : undefined,
+  }),
   loader: ({ params }) => {
     const treatment = getTreatment(params.treatmentId);
     if (!treatment) throw notFound();
     return { treatment };
   },
-  head: ({ loaderData }) => {
-    const t = loaderData?.treatment;
-    const title = t ? `${t.name} in India | MedGrid` : "Treatment not found | MedGrid";
-    const desc = t ? t.description : "This treatment is not in the MedGrid list.";
-    return {
-      meta: [
-        { title },
-        { name: "description", content: desc },
-        { property: "og:title", content: title },
-        { property: "og:description", content: desc },
-        ...(t ? [] : [{ name: "robots", content: "noindex" }]),
-      ],
-    };
-  },
-  errorComponent: RouteError,
+  head: ({ loaderData }) => ({
+    meta: [
+      {
+        title: loaderData
+          ? `${loaderData.treatment.name} in India | MedGrid`
+          : "Treatment | MedGrid",
+      },
+    ],
+  }),
   notFoundComponent: () => (
     <PageShell>
       <h1 className="font-display text-3xl font-semibold">Treatment not found</h1>
@@ -57,151 +65,316 @@ function TreatmentDetail() {
       </Link>
       <header className="mb-8 mt-4 max-w-3xl">
         <SystemTag system={treatment.system} />
-        <h1 className="mt-3 font-display text-4xl font-semibold md:text-5xl" data-testid="treatment-title">
+        <h1
+          className="mt-3 font-display text-4xl font-semibold md:text-5xl"
+          data-testid="treatment-title"
+        >
           {treatment.name}
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">{treatment.description}</p>
-        <p className="mt-2 text-sm text-muted-foreground">Plan for about {treatment.typicalDays} days in India.</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Plan for about {treatment.typicalDays} days in India.
+        </p>
+        <SourceStamp
+          className="mt-2"
+          sourceId={treatment.sourceId}
+          recordedAt={treatment.recordedAt}
+        />
       </header>
       {treatment.system === "allopathy" ? (
-        <AllopathyPackages treatmentId={treatment.id} />
+        <RankedPackages treatmentId={treatment.id} />
       ) : (
         <AyushPrograms treatmentId={treatment.id} />
       )}
+      <RecordsNeeded records={treatment.requiredRecords} treatmentId={treatment.id} />
     </PageShell>
   );
 }
 
-function AllopathyPackages({ treatmentId }: { treatmentId: string }) {
-  const navigate = useNavigate();
-  const packages = packagesForTreatment(treatmentId);
-  const [selected, setSelected] = useState<string[]>(packages.slice(0, 2).map((p) => p.id));
-  const hospitalIds = new Set(packages.map((p) => p.hospitalId));
-  const doctors = data.doctors.filter((d) => hospitalIds.has(d.hospitalId));
-
+function RankedPackages({ treatmentId }: { treatmentId: string }) {
+  const navigate = useNavigate({ from: "/treatments/$treatmentId" });
+  const { arrival = data.meta.arrivalPoints[0]!.code } = Route.useSearch();
+  const ranking = useQuery({
+    queryKey: ["ranking", treatmentId, arrival],
+    queryFn: () => api.ranking(treatmentId, arrival),
+  });
+  const [selected, setSelected] = useState<string[]>([]);
+  const rows = ranking.data?.ranking ?? [];
+  const chosen = selected.length
+    ? selected
+    : rows
+        .slice(0, 2)
+        .map((r) => r.packageId!)
+        .filter(Boolean);
   const toggle = (id: string) =>
-    setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id].slice(-2)));
-
-  if (packages.length === 0) {
-    return <p className="text-muted-foreground">No hospital packages are listed for this treatment yet.</p>;
-  }
+    setSelected(() =>
+      chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id].slice(-2),
+    );
 
   return (
-    <div className="space-y-10">
-      <section>
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="font-display text-2xl font-semibold">Hospital packages</h2>
-            <p className="text-sm text-muted-foreground">Tick two packages to compare them side by side.</p>
-          </div>
+    <section className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className="font-display text-2xl font-semibold">Hospitals, ranked for you</h2>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Ranked by S(h) = w₁·T + w₂·C + w₃·A + w₄·R: travel time from your arrival airport,
+            capability, capacity band and past reliability. Insurance and ability to pay are never
+            read.
+          </p>
+        </div>
+        <label className="w-full max-w-xs text-sm font-medium">
+          <span className="flex items-center gap-1.5">
+            <Plane className="size-4" aria-hidden /> Arriving at
+          </span>
+          <select
+            className={cn(fieldClass, "mt-1")}
+            data-testid="arrival-select"
+            value={arrival}
+            onChange={(e) =>
+              navigate({ search: { arrival: e.target.value }, replace: true, resetScroll: false })
+            }
+          >
+            {data.meta.arrivalPoints.map((a) => (
+              <option key={a.code} value={a.code}>
+                {a.code} · {a.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {ranking.isError && <Notice tone="error">{(ranking.error as Error).message}</Notice>}
+      {ranking.isLoading && <p className="text-sm text-muted-foreground">Scoring hospitals…</p>}
+      {ranking.data && rows.length === 0 && (
+        <p className="text-muted-foreground">
+          No hospital packages are listed for this treatment yet.
+        </p>
+      )}
+
+      {ranking.data && (
+        <ol className="space-y-4" data-testid="ranking">
+          {rows.map((r, i) => (
+            <RankRow
+              key={r.facilityId}
+              rank={i + 1}
+              row={r}
+              weights={ranking.data.weights}
+              treatmentId={treatmentId}
+              checked={!!r.packageId && chosen.includes(r.packageId)}
+              onToggle={toggle}
+            />
+          ))}
+        </ol>
+      )}
+
+      {rows.length >= 2 && (
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             data-testid="compare-selected"
-            disabled={selected.length !== 2}
-            onClick={() => navigate({ to: "/compare", search: { a: selected[0], b: selected[1] } })}
+            disabled={chosen.length !== 2}
+            onClick={() => navigate({ to: "/compare", search: { a: chosen[0], b: chosen[1] } })}
             className={cn(buttonVariants(), "disabled:opacity-50")}
           >
-            Compare {selected.length === 2 ? "these two" : `(${selected.length}/2)`} <ArrowRight className="size-4" />
+            <Scale className="size-4" /> Compare{" "}
+            {chosen.length === 2 ? "the two ticked packages" : `(${chosen.length}/2 ticked)`}
           </button>
         </div>
-        {packages.length < 2 && (
-          <p className="mb-3 text-sm text-muted-foreground">Only one hospital lists this treatment so far.</p>
-        )}
-        <ul className="grid gap-4 md:grid-cols-2">
-          {packages.map((p) => {
-            const h = getHospital(p.hospitalId);
-            if (!h) return null;
-            const isOn = selected.includes(p.id);
-            return (
-              <li key={p.id}>
-                <Card className={cn("h-full", isOn && "border-primary ring-1 ring-primary")} data-testid="package-card">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <Link
-                        to="/hospitals/$hospitalId"
-                        params={{ hospitalId: h.id }}
-                        className="font-display text-xl font-semibold hover:underline"
-                      >
-                        {h.name}
-                      </Link>
-                      <p className="text-sm text-muted-foreground">
-                        {h.city} · {h.accreditation}
-                      </p>
-                    </div>
-                    <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
-                      <input
-                        type="checkbox"
-                        checked={isOn}
-                        onChange={() => toggle(p.id)}
-                        className="size-4 accent-primary"
-                        aria-label={`Compare ${h.name}`}
-                      />
-                      Compare
-                    </label>
-                  </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <VerifiedBadge verified={h.verified} source={h.verificationSource} />
-                    <BedsAvailable available={h.bedsAvailable} total={h.bedsTotal} />
-                  </div>
-                  <div className="mt-4">
-                    <Price usd={p.priceUSD} />
-                    <p className="text-xs text-muted-foreground">{p.stayDays} days total stay</p>
-                  </div>
-                  <ul className="mt-3 space-y-1 text-sm">
-                    {p.inclusions.slice(0, 3).map((i) => (
-                      <li key={i} className="flex gap-2">
-                        <Check className="mt-0.5 size-4 shrink-0 text-verified-foreground" /> {i}
-                      </li>
-                    ))}
-                    {p.inclusions.length > 3 && (
-                      <li className="text-xs text-muted-foreground">+ {p.inclusions.length - 3} more included</li>
-                    )}
-                  </ul>
-                  <Link
-                    to="/quote"
-                    search={{ treatment: treatmentId, package: p.id }}
-                    className="mt-4 inline-flex text-sm font-semibold text-primary underline underline-offset-4"
-                  >
-                    Free quote for this package
-                  </Link>
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      )}
 
-      {doctors.length > 0 && (
-        <section>
-          <h2 className="mb-4 font-display text-2xl font-semibold">Doctors at these hospitals</h2>
-          <ul className="grid gap-3 md:grid-cols-3">
-            {doctors.map((d) => (
-              <li key={d.id}>
-                <Link
-                  to="/doctors/$doctorId"
-                  params={{ doctorId: d.id }}
-                  className="block rounded-xl border bg-card p-4 hover:border-primary/40"
-                >
-                  <p className="font-semibold">{d.name}</p>
-                  <p className="text-sm text-muted-foreground">{d.specialty}</p>
-                  <div className="mt-2">
-                    <VerifiedBadge verified={d.verified} source={d.registryName} />
-                  </div>
-                </Link>
+      <Doctors treatmentId={treatmentId} />
+    </section>
+  );
+}
+
+const COMPONENTS: {
+  key: keyof RankedHospital["components"];
+  w: keyof ScoringWeights;
+  label: string;
+  sym: string;
+}[] = [
+  { key: "travel", w: "travel", label: "Travel time", sym: "T" },
+  { key: "capability", w: "capability", label: "Capability", sym: "C" },
+  { key: "capacity", w: "capacity", label: "Capacity", sym: "A" },
+  { key: "reliability", w: "reliability", label: "Reliability", sym: "R" },
+];
+
+function RankRow({
+  rank,
+  row,
+  weights,
+  treatmentId,
+  checked,
+  onToggle,
+}: {
+  rank: number;
+  row: RankedHospital;
+  weights: ScoringWeights;
+  treatmentId: string;
+  checked: boolean;
+  onToggle: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(rank === 1);
+  const h = getFacility(row.facilityId);
+  const p = row.packageId ? getPackage(row.packageId) : undefined;
+  if (!h || !p) return null;
+  return (
+    <li>
+      <Card
+        className={cn(
+          "grid gap-5 md:grid-cols-[1fr_280px]",
+          checked && "border-primary ring-1 ring-primary",
+        )}
+        data-testid="package-card"
+      >
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="grid size-7 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+              {rank}
+            </span>
+            <Link
+              to="/hospitals/$hospitalId"
+              params={{ hospitalId: h.id }}
+              className="font-display text-xl font-semibold hover:underline"
+            >
+              {h.name}
+            </Link>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {h.city} · {h.accreditation}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <FacilityVerified verified={h.verified} accreditation={h.accreditation} />
+            <CapacityBadge capacity={h.capacity} detail />
+          </div>
+          <div className="mt-4">
+            <Price usd={p.priceUSD} />
+            <p className="text-xs text-muted-foreground">
+              {p.stayDays} days total stay · itemised package
+            </p>
+          </div>
+          <ul className="mt-3 space-y-1 text-sm">
+            {p.inclusions.slice(0, 3).map((i) => (
+              <li key={i} className="flex gap-2">
+                <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> {i}
               </li>
             ))}
+            {p.inclusions.length > 3 && (
+              <li className="text-xs text-muted-foreground">
+                + {p.inclusions.length - 3} more included · see Compare
+              </li>
+            )}
           </ul>
-        </section>
-      )}
-    </div>
+          <SourceStamp
+            className="mt-3"
+            sourceId={p.sourceId}
+            recordedAt={p.recordedAt}
+            prefix="Price recorded"
+          />
+          <div className="mt-4 flex flex-wrap items-center gap-4">
+            <Link
+              to="/quote"
+              search={{ treatment: treatmentId, package: p.id }}
+              className={buttonVariants({ size: "sm" })}
+            >
+              Free quote for this package
+            </Link>
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={() => onToggle(p.id)}
+                className="size-4 accent-primary"
+              />
+              Compare
+            </label>
+          </div>
+        </div>
+        <div className="rounded-lg border bg-muted/30 p-4" data-testid="score-breakdown">
+          <div className="flex items-baseline justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              MedGrid score
+            </span>
+            <span className="font-display text-3xl font-semibold tabular-nums text-primary">
+              {row.score.toFixed(3)}
+            </span>
+          </div>
+          <div className="mt-3 space-y-2">
+            {COMPONENTS.map((c) => (
+              <div key={c.key}>
+                <div className="flex justify-between text-xs">
+                  <span>
+                    {c.sym}(h) {c.label}{" "}
+                    <span className="text-muted-foreground">× {weights[c.w]}</span>
+                  </span>
+                  <span className="tabular-nums">{row.components[c.key].toFixed(2)}</span>
+                </div>
+                <div className="mt-0.5 h-1.5 rounded-full bg-muted">
+                  <div
+                    className="h-1.5 rounded-full bg-primary"
+                    style={{ width: `${row.components[c.key] * 100}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary"
+          >
+            Why this score{" "}
+            <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} />
+          </button>
+          {open && (
+            <ul className="mt-2 list-disc space-y-0.5 pl-4 text-[11px] text-muted-foreground">
+              {row.explanation.map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Card>
+    </li>
+  );
+}
+
+function Doctors({ treatmentId }: { treatmentId: string }) {
+  const facilityIds = new Set(
+    data.packages.filter((p) => p.treatmentId === treatmentId).map((p) => p.facilityId),
+  );
+  const doctors = [...facilityIds].flatMap((id) => doctorsForFacility(id));
+  if (!doctors.length) return null;
+  return (
+    <section className="pt-4">
+      <h2 className="mb-4 font-display text-2xl font-semibold">Doctors at these hospitals</h2>
+      <ul className="grid gap-3 md:grid-cols-3">
+        {doctors.map((d) => (
+          <li key={d.id}>
+            <Link
+              to="/doctors/$doctorId"
+              params={{ doctorId: d.id }}
+              className="block h-full rounded-xl border bg-card p-4 hover:border-primary/40"
+            >
+              <p className="font-semibold">{d.name}</p>
+              <p className="text-sm text-muted-foreground">
+                {d.specialty} · {getFacility(d.facilityId)?.name}
+              </p>
+              <div className="mt-2">
+                <VerificationBadge level={d.verificationLevel} />
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 function AyushPrograms({ treatmentId }: { treatmentId: string }) {
   const programs = programsForTreatment(treatmentId);
-  if (programs.length === 0) {
-    return <p className="text-muted-foreground">No programs are listed for this practice yet.</p>;
-  }
+  if (programs.length === 0)
+    return <p className="text-muted-foreground">No programmes are listed for this practice yet.</p>;
   return (
     <div className="space-y-8">
       <ul className="grid gap-4 md:grid-cols-2">
@@ -214,29 +387,37 @@ function AyushPrograms({ treatmentId }: { treatmentId: string }) {
                 </p>
                 <h2 className="mt-1 font-display text-xl font-semibold">{a.name}</h2>
               </div>
-              <EvidenceLabel text={a.evidenceLabel} />
-              <div>
-                <h3 className="text-sm font-semibold">Included</h3>
-                <ul className="mt-1 space-y-1 text-sm">
-                  {a.inclusions.map((i) => (
-                    <li key={i} className="flex gap-2">
-                      <Check className="mt-0.5 size-4 shrink-0 text-verified-foreground" /> {i}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <EvidenceLabel labelId={a.evidenceLabelId} note={a.evidenceNote} />
+              <Price usd={a.priceUSD} />
+              <ul className="space-y-1 text-sm">
+                {a.inclusions.map((i) => (
+                  <li key={i} className="flex gap-2">
+                    <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> {i}
+                  </li>
+                ))}
+              </ul>
               <div>
                 <h3 className="text-sm font-semibold">Practitioners</h3>
                 <ul className="mt-1 space-y-2">
                   {a.practitionerIds.map((pid) => {
                     const p = getPractitioner(pid);
                     if (!p) return null;
+                    const centre = getFacility(p.facilityId);
                     return (
                       <li key={pid} className="text-sm">
                         <span className="font-medium">{p.name}</span>{" "}
-                        <VerifiedBadge verified={p.verified} source={`${p.registry} register`} />
+                        <VerificationBadge level={p.verificationLevel} />
                         <span className="block text-xs text-muted-foreground">
-                          {p.centre} · {p.registry} register
+                          {centre ? (
+                            <Link
+                              to="/hospitals/$hospitalId"
+                              params={{ hospitalId: centre.id }}
+                              className="underline-offset-2 hover:underline"
+                            >
+                              {centre.name}, {centre.city}
+                            </Link>
+                          ) : null}{" "}
+                          · {p.registry} register
                         </span>
                       </li>
                     );
@@ -247,12 +428,13 @@ function AyushPrograms({ treatmentId }: { treatmentId: string }) {
                 <strong>Safety: </strong>
                 {a.safetyNote}
               </p>
+              <SourceStamp sourceId={a.sourceId} recordedAt={a.recordedAt} />
               <Link
                 to="/quote"
                 search={{ treatment: treatmentId, package: a.id }}
                 className={cn(buttonVariants({ variant: "outline" }), "mt-auto self-start")}
               >
-                Free quote for this program
+                Free quote for this programme
               </Link>
             </Card>
           </li>
@@ -262,9 +444,37 @@ function AyushPrograms({ treatmentId }: { treatmentId: string }) {
         to="/travel"
         className="flex items-center gap-3 rounded-xl border bg-evidence p-4 text-sm text-evidence-foreground"
       >
-        <Plane className="size-5 shrink-0" />
-        Travelling for an AYUSH program? Read about the AYUSH visa on the Travel help page.
+        <Plane className="size-5 shrink-0" aria-hidden />
+        Travelling for an AYUSH programme? Read about the AYUSH visa on the Travel help page.
       </Link>
     </div>
+  );
+}
+
+function RecordsNeeded({ records, treatmentId }: { records: string[]; treatmentId: string }) {
+  return (
+    <section className="mt-10 rounded-xl border bg-card p-5 shadow-card">
+      <h2 className="flex items-center gap-2 font-display text-xl font-semibold">
+        <FileCheck2 className="size-5 text-primary" aria-hidden /> Records needed for a free quote
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        The rules engine checks for these before a quote is issued. If any are missing, it asks for
+        them first.
+      </p>
+      <ul className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">
+        {records.map((r) => (
+          <li key={r} className="flex gap-2">
+            <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> {r}
+          </li>
+        ))}
+      </ul>
+      <Link
+        to="/quote"
+        search={{ treatment: treatmentId }}
+        className={cn(buttonVariants(), "mt-4")}
+      >
+        Start a free quote <ArrowRight className="size-4" />
+      </Link>
+    </section>
   );
 }
