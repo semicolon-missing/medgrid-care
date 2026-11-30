@@ -169,4 +169,4 @@ Nothing in the app needs the internet: fonts are bundled and the database is loc
 1. Open the Render link (to wake it) **and** have the laptop ready with the tunnel commands.
 2. Sign in to the coordinator console and click **Reset demo data**.
 3. Keep `/about` open in a tab; its live row counts show the database working.
-4. Run through `docs/DEMO_SCRIPT.md` once.
+4. Rehearse the demo once (`npm run test:e2e` runs the same click path automatically).

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-// The live-demo click path from docs/DEMO_SCRIPT.md. Fails on any page error.
+// The live-demo click path. Fails on any page error.
 test("demo click path: discover → quote → synopsis → coordinator", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

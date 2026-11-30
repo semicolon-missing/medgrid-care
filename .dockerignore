@@ -4,5 +4,3 @@ server/data
 .git
 test-results
 playwright-report
-*.docx
-*.pdf

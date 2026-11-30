@@ -63,7 +63,7 @@ server/            Express API (Node.js) and SQLite
 shared/types.ts    API types shared by server and app
 src/               React app (Vite, TanStack Router, Tailwind CSS); reads all data through /api
 e2e/               Playwright demo click path
-docs/              DEMO_SCRIPT, DEPLOY, REPORT_ALIGNMENT, CONTEXT, screenshots for Figures 3.1–3.3
+docs/DEPLOY.md     step-by-step hosting on Render and Cloudflare Tunnel
 ```
 
 All hospitals, doctors, prices and capacity bands are **sample data** for demonstration. Prices are labelled as

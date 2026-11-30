@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-// End-to-end rehearsal of the demo click path (docs/DEMO_SCRIPT.md).
+// End-to-end rehearsal of the live-demo click path.
 // By default it builds nothing: it expects the production server on :3001
 // (npm run build && npm start). Set BASE_URL to test a deployed copy.
 const external = process.env["BASE_URL"];
