@@ -59,9 +59,9 @@ const JOURNEY = [
   },
   {
     stage: "5. Support layers",
-    status: "Proposed",
-    items: "Prediction engine, data lakes, audit trail at scale, analytics dashboard",
-    where: null,
+    status: "Demonstrated",
+    items: "Prediction engine (Ridge Eq. 2.2 + conformal band), audit trail, pilot measures",
+    where: "/quote",
   },
 ] as const;
 
@@ -122,6 +122,24 @@ const TESTS: [string, string, string, string][] = [
     "Database",
     "CRUD on each entity",
     "API test suite exercises all 18 tables with foreign keys on",
+  ],
+  [
+    "T13",
+    "Prediction",
+    "Deterministic Ridge estimate",
+    "Same input to POST /api/predict/estimate yields identical estimate & band",
+  ],
+  [
+    "T14",
+    "Fairness",
+    "No forbidden features",
+    "Insurance, income, ability to pay & nationality excluded from features and rejected with HTTP 400",
+  ],
+  [
+    "T15",
+    "Calibration",
+    "Estimate inside conformal band",
+    "Predicted USD cost lies inside [band_low_usd, band_high_usd] and matches Python within 1e-6",
   ],
 ];
 

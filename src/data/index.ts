@@ -104,3 +104,24 @@ export function timeAgo(iso: string) {
   if (h < 48) return `${h} h ago`;
   return `${Math.round(h / 24)} days ago`;
 }
+
+export function predictionFacilityParams(f?: Facility) {
+  if (!f) {
+    return { city: "Delhi", hospital_tier: 2, accreditation: "NABH" };
+  }
+  const city = f.city === "New Delhi" ? "Delhi" : f.city;
+  const accLower = f.accreditation.toLowerCase();
+  const accreditation =
+    accLower.includes("jci") && accLower.includes("nabh")
+      ? "JCI+NABH"
+      : accLower.includes("nabh") && !accLower.includes("pending")
+        ? "NABH"
+        : "none";
+  const hospital_tier =
+    accLower.includes("jci") || (f.bedsTotal != null && f.bedsTotal >= 450)
+      ? 1
+      : accLower.includes("nabh") || (f.bedsTotal != null && f.bedsTotal >= 200)
+        ? 2
+        : 3;
+  return { city, hospital_tier, accreditation };
+}
