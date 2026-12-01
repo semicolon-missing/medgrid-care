@@ -87,6 +87,22 @@ describe("Table 3.2 — MedGrid test cases", () => {
     }
   });
 
+  it("T1 Discover: search understands synonyms and common Hindi terms", async () => {
+    const ids = async (q: string) =>
+      (
+        await call<{ treatments: Treatment[] }>(`/treatments?q=${encodeURIComponent(q)}`)
+      ).body.treatments.map((t) => t.id);
+    expect(await ids("arthroplasty")).toEqual(expect.arrayContaining(["trt_02", "trt_08"]));
+    expect(await ids("knee arthroplasty")).toEqual(["trt_02"]);
+    expect(await ids("heart surgery")).toContain("trt_01");
+    expect(await ids("motiyabind")).toEqual(["trt_06"]);
+    expect(await ids("ghutna")).toEqual(["trt_02"]);
+    expect(await ids("homoeopathic")).toEqual(["trt_05"]);
+    expect(await ids("detox")).toEqual(["trt_04"]);
+    expect(await ids("orthopedic")).toEqual(expect.arrayContaining(["trt_02"]));
+    expect(await ids("xyzzy")).toEqual([]);
+  });
+
   it("T2 Discover: search by an AYUSH system returns AYUSH providers with evidence labels", async () => {
     const labels = new Set(catalog.evidenceLabels.map((e) => e.id));
     for (const system of ["ayurveda", "yoga", "unani", "siddha", "homeopathy"]) {
