@@ -2,11 +2,13 @@ import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-ro
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ArrowRight, Check, ChevronDown, FileCheck2, Plane, Scale } from "lucide-react";
-import type { RankedHospital, ScoringWeights } from "@shared/types";
+import type { AyushProgram, RankedHospital, ScoringWeights } from "@shared/types";
 import {
   CapacityBadge,
+  EstimateChip,
   EvidenceLabel,
   FacilityVerified,
+  HowEstimatedTooltip,
   Price,
   SourceStamp,
   SystemTag,
@@ -17,10 +19,12 @@ import { buttonVariants } from "@/components/ui/button";
 import {
   data,
   doctorsForFacility,
+  formatUSD,
   getFacility,
   getPackage,
   getPractitioner,
   getTreatment,
+  predictionFacilityParams,
   programsForTreatment,
   SYSTEM_LABEL,
 } from "@/data";
@@ -217,6 +221,25 @@ function RankRow({
   const [open, setOpen] = useState(rank === 1);
   const h = getFacility(row.facilityId);
   const p = row.packageId ? getPackage(row.packageId) : undefined;
+  const trt = getTreatment(treatmentId);
+  const facParams = predictionFacilityParams(h);
+  const pred = useQuery({
+    queryKey: ["discover-estimate", treatmentId, row.facilityId, p?.stayDays],
+    enabled: !!h && !!p && !!trt,
+    queryFn: () =>
+      api.predictEstimate({
+        treatment: treatmentId,
+        system: trt!.system,
+        city: facParams.city,
+        hospital_tier: facParams.hospital_tier,
+        accreditation: facParams.accreditation,
+        room_type: "semi-private",
+        planned_stay_days: p!.stayDays,
+        complexity_band: "medium",
+        grade: "standard",
+        records_complete: 1,
+      }),
+  });
   if (!h || !p) return null;
   return (
     <li>
@@ -252,6 +275,18 @@ function RankRow({
             <p className="text-xs text-muted-foreground">
               {p.stayDays} days total stay · itemised package
             </p>
+            {pred.data && (
+              <div className="mt-2 rounded-lg border bg-muted/30 px-3 py-2 text-xs space-y-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <EstimateChip />
+                  <span className="font-semibold text-foreground">
+                    Model estimate: {formatUSD(pred.data.estimate_usd)} (band{" "}
+                    {formatUSD(pred.data.band_low_usd)}–{formatUSD(pred.data.band_high_usd)})
+                  </span>
+                </div>
+                <HowEstimatedTooltip modelVersion={pred.data.model_version} />
+              </div>
+            )}
           </div>
           <ul className="mt-3 space-y-1 text-sm">
             {p.inclusions.slice(0, 3).map((i) => (
@@ -371,6 +406,43 @@ function Doctors({ treatmentId }: { treatmentId: string }) {
   );
 }
 
+function AyushEstimate({ program }: { program: AyushProgram }) {
+  const firstPract = program.practitionerIds[0]
+    ? getPractitioner(program.practitionerIds[0])
+    : undefined;
+  const centre = firstPract ? getFacility(firstPract.facilityId) : undefined;
+  const facParams = predictionFacilityParams(centre);
+  const pred = useQuery({
+    queryKey: ["discover-ayush-estimate", program.id, facParams.city],
+    queryFn: () =>
+      api.predictEstimate({
+        treatment: program.treatmentId,
+        system: program.system,
+        city: facParams.city,
+        hospital_tier: facParams.hospital_tier,
+        accreditation: facParams.accreditation,
+        room_type: "semi-private",
+        planned_stay_days: program.days,
+        complexity_band: "medium",
+        grade: "standard",
+        records_complete: 1,
+      }),
+  });
+  if (!pred.data) return null;
+  return (
+    <div className="rounded-lg border bg-muted/30 px-3 py-2 text-xs space-y-1">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <EstimateChip />
+        <span className="font-semibold text-foreground">
+          Model estimate: {formatUSD(pred.data.estimate_usd)} (band{" "}
+          {formatUSD(pred.data.band_low_usd)}–{formatUSD(pred.data.band_high_usd)})
+        </span>
+      </div>
+      <HowEstimatedTooltip modelVersion={pred.data.model_version} />
+    </div>
+  );
+}
+
 function AyushPrograms({ treatmentId }: { treatmentId: string }) {
   const programs = programsForTreatment(treatmentId);
   if (programs.length === 0)
@@ -389,6 +461,7 @@ function AyushPrograms({ treatmentId }: { treatmentId: string }) {
               </div>
               <EvidenceLabel labelId={a.evidenceLabelId} note={a.evidenceNote} />
               <Price usd={a.priceUSD} />
+              <AyushEstimate program={a} />
               <ul className="space-y-1 text-sm">
                 {a.inclusions.map((i) => (
                   <li key={i} className="flex gap-2">

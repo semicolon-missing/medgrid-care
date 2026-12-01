@@ -12,6 +12,13 @@ import {
 } from "./engine/rules";
 import { rankHospitals } from "./engine/scoring";
 import { quoteLetter, missingFilesMessage } from "./engine/quoteLetter";
+import {
+  inferHospitalTier,
+  normalizeAccreditation,
+  normalizeCity,
+  normalizeSystem,
+  predictEstimate,
+} from "./src/prediction/predict";
 import type {
   Catalog,
   EnquiryStatus,
@@ -61,6 +68,9 @@ export const enquiryInputSchema = z.object({
   message: z.string().trim().max(1000).optional().nullable(),
   consentGiven: z.boolean(),
   recordsProvided: z.array(z.string().max(200)).max(20).default([]),
+  roomType: z.enum(["general", "semi-private", "private", "deluxe"]).default("semi-private"),
+  complexityBand: z.enum(["low", "medium", "high"]).default("medium"),
+  grade: z.enum(["standard", "premium"]).default("standard"),
 });
 export type EnquiryInput = z.infer<typeof enquiryInputSchema>;
 
@@ -263,8 +273,8 @@ export function createEnquiry(raw: unknown, actor: Actor): EnquiryView {
   tx(() => {
     db.prepare(
       `INSERT INTO enquiries (reference, patient_id, name, country, language, treatment_id, package_id, arrival_code,
-         facility_id, message, status, decision, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'records_requested', ?, ?, ?)`,
+         facility_id, message, status, decision, room_type, complexity_band, grade, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'records_requested', ?, ?, ?, ?, ?, ?)`,
     ).run(
       reference,
       actor.patientId ?? null,
@@ -277,6 +287,9 @@ export function createEnquiry(raw: unknown, actor: Actor): EnquiryView {
       match.facilityId,
       input.message || null,
       JSON.stringify(decision),
+      input.roomType,
+      input.complexityBand,
+      input.grade,
       now,
       now,
     );
@@ -312,7 +325,7 @@ export function createEnquiry(raw: unknown, actor: Actor): EnquiryView {
         details: `Rule R2: requested ${decision.missingRecords.length} missing record(s): ${decision.missingRecords.join("; ")}`,
       });
     } else {
-      issueQuote(reference, catalog, match);
+      issueQuote(reference, catalog, match, !input.packageId);
     }
   });
   return getEnquiry(reference);
@@ -323,27 +336,103 @@ function issueQuote(
   reference: string,
   catalog: Catalog,
   match: { facilityId: string; priceUSD: number; stayDays: number },
+  usePredictedEstimate = false,
 ) {
   const row = getRow(reference);
   const treatment = catalog.treatments.find((t) => t.id === row["treatment_id"])!;
   const facility = catalog.facilities.find((f) => f.id === match.facilityId)!;
   const language = String(row["language"]);
-  const band = costBand(match.priceUSD);
+  const now = nowIso();
+
+  // Compute deterministic Prediction Engine estimate (never passes country/nationality/insurance).
+  // The estimate is advisory: if the engine is unavailable, the quote is still issued from the
+  // package price and the failure is logged. It must never block a patient's quote.
+  let pred: ReturnType<typeof predictEstimate> | null = null;
+  let predError: string | null = null;
+  try {
+    pred = predictEstimate({
+      treatment: treatment.id,
+      system: normalizeSystem(treatment.system),
+      city: normalizeCity(facility.city),
+      hospital_tier: inferHospitalTier(facility.accreditation, facility.bedsTotal),
+      accreditation: normalizeAccreditation(facility.accreditation),
+      room_type: String(row["room_type"] ?? "semi-private"),
+      planned_stay_days: match.stayDays,
+      complexity_band: String(row["complexity_band"] ?? "medium"),
+      grade: String(row["grade"] ?? "standard"),
+      records_complete: 1,
+      patient_language: language,
+    });
+  } catch (err) {
+    predError = err instanceof Error ? err.message : String(err);
+    console.error("Prediction engine unavailable; quoting from package price:", predError);
+  }
+
+  const usePrediction = usePredictedEstimate && pred !== null;
+  const amountUSD = usePrediction ? pred!.estimate_usd : match.priceUSD;
+  const band = usePrediction
+    ? { low: pred!.band_low_usd, high: pred!.band_high_usd }
+    : costBand(match.priceUSD);
+
   const letter = quoteLetter({
     language,
     name: String(row["name"]),
     treatmentName: treatment.name,
     hospitalName: `${facility.name}, ${facility.city}`,
-    amountUSD: match.priceUSD,
+    amountUSD,
     bandLowUSD: band.low,
     bandHighUSD: band.high,
     stayDays: match.stayDays,
     validDays: QUOTE_VALID_DAYS,
   });
-  const now = nowIso();
+
+  if (pred) {
+    const predId = `PRD-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+    db.prepare(
+      `INSERT INTO prediction_log
+         (id, at, model_version, source, enquiry_reference, treatment, system, city,
+          estimate_usd, band_low_usd, band_high_usd, estimated_turnaround_hours, inputs_json)
+       VALUES (?, ?, ?, 'quote', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      predId,
+      now,
+      pred.model_version,
+      reference,
+      pred.inputs_normalized.treatment,
+      pred.inputs_normalized.system,
+      pred.inputs_normalized.city,
+      pred.estimate_usd,
+      pred.band_low_usd,
+      pred.band_high_usd,
+      pred.estimated_turnaround_hours,
+      JSON.stringify(pred.inputs_normalized),
+    );
+    logAudit({
+      actor: "prediction-engine",
+      actorRole: "system",
+      action: "PREDICTION_ESTIMATED",
+      entityType: "enquiry",
+      entityId: reference,
+      subjectName: String(row["name"]),
+      details: `Estimate USD ${pred.estimate_usd} (conformal band ${pred.band_low_usd}–${pred.band_high_usd}), turnaround ${pred.estimated_turnaround_hours} h; model_version=${pred.model_version}`,
+      at: now,
+    });
+  } else {
+    logAudit({
+      actor: "prediction-engine",
+      actorRole: "system",
+      action: "PREDICTION_UNAVAILABLE",
+      entityType: "enquiry",
+      entityId: reference,
+      subjectName: String(row["name"]),
+      details: `Quote issued from the package price; estimate skipped (${predError})`,
+      at: now,
+    });
+  }
+
   const quote: IssuedQuote = {
     language,
-    amountUSD: match.priceUSD,
+    amountUSD,
     bandLowUSD: band.low,
     bandHighUSD: band.high,
     stayDays: match.stayDays,
@@ -353,6 +442,21 @@ function issueQuote(
     dir: letter.dir,
     lines: letter.lines,
     issuedAt: now,
+    estimateSource: usePrediction ? "prediction" : "package",
+    ...(pred
+      ? {
+          prediction: {
+            estimate_usd: pred.estimate_usd,
+            band_low_usd: pred.band_low_usd,
+            band_high_usd: pred.band_high_usd,
+            estimated_turnaround_hours: pred.estimated_turnaround_hours,
+            model_version: pred.model_version,
+            label: pred.label,
+            disclaimer: pred.disclaimer,
+            conformal_target_coverage: pred.conformal_target_coverage,
+          },
+        }
+      : {}),
   };
   db.prepare(
     "UPDATE enquiries SET status = 'quote_issued', quote = ?, facility_id = ?, updated_at = ? WHERE reference = ?",
@@ -378,7 +482,7 @@ function issueQuote(
     entityType: "enquiry",
     entityId: reference,
     subjectName: String(row["name"]),
-    details: `Free quote issued in ${language}: USD ${match.priceUSD} (band ${band.low}–${band.high}), ${facility.name}`,
+    details: `Free quote issued in ${language}: USD ${amountUSD} (band ${band.low}–${band.high}), ${facility.name}`,
     at: now,
   });
 }
@@ -432,7 +536,7 @@ export function addRecords(reference: string, recordNames: string[], actor: Acto
         packageId: row["package_id"] == null ? null : String(row["package_id"]),
         arrivalCode: String(row["arrival_code"]),
       });
-      issueQuote(ref, catalog, match);
+      issueQuote(ref, catalog, match, !row["package_id"]);
     }
   });
   return getEnquiry(ref);

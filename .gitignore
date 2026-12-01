@@ -37,3 +37,9 @@ server/data/*.sqlite*
 *.njsproj
 *.sln
 *.sw?
+
+# Python (prediction engine)
+ml/.venv/
+.venv/
+__pycache__/
+*.pyc

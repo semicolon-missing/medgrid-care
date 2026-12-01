@@ -1,22 +1,34 @@
 import express, { type NextFunction, type Request, type Response } from "express";
 import path from "node:path";
 import fs from "node:fs";
-import { db, createSchema, schemaVersion, SCHEMA_VERSION, ENTITY_TABLES, DB_PATH } from "./db";
+import {
+  db,
+  createSchema,
+  migrateSchema,
+  schemaVersion,
+  SCHEMA_VERSION,
+  ENTITY_TABLES,
+  DB_PATH,
+} from "./db";
 import { seed } from "./seed";
 import { HttpError } from "./enquiries";
 import discoverRoutes from "./routes/discover";
 import { enquiriesRouter, synopsesRouter } from "./routes/enquiries";
 import authRoutes from "./routes/auth";
 import adminRoutes from "./routes/admin";
+import predictRoutes from "./routes/predict";
 
 /** Make sure the schema is current and the sample data is loaded. */
 export function prepareDatabase() {
   const empty = !db
     .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='facilities'")
     .get();
-  if (empty || schemaVersion() !== SCHEMA_VERSION) {
+  if (empty || schemaVersion() < 2) {
     seed();
     return "seeded";
+  }
+  if (schemaVersion() !== SCHEMA_VERSION) {
+    migrateSchema();
   }
   createSchema();
   return "existing";
@@ -65,6 +77,7 @@ export function createApp() {
   app.use("/api/synopses", synopsesRouter);
   app.use("/api/auth", authRoutes);
   app.use("/api/admin", adminRoutes);
+  app.use("/api/predict", predictRoutes);
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Not found" });
   });

@@ -245,6 +245,17 @@ export const ENQUIRY_STATUSES = [
 ] as const;
 export type EnquiryStatus = (typeof ENQUIRY_STATUSES)[number];
 
+export interface PredictionEstimate {
+  estimate_usd: number;
+  band_low_usd: number;
+  band_high_usd: number;
+  estimated_turnaround_hours: number;
+  model_version: string;
+  label: "Estimate";
+  disclaimer: string;
+  conformal_target_coverage: number;
+}
+
 export interface IssuedQuote {
   language: string;
   amountUSD: number;
@@ -258,6 +269,8 @@ export interface IssuedQuote {
   title: string;
   dir: "ltr" | "rtl";
   issuedAt: string;
+  estimateSource?: "prediction" | "package";
+  prediction?: PredictionEstimate;
 }
 
 export interface PatientRecord {
