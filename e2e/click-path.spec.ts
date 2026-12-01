@@ -46,7 +46,9 @@ test("demo click path: discover → quote → synopsis → coordinator", async (
 
   // Coordinator share log (T11)
   await page.goto("/login?as=staff");
-  await page.getByLabel("Coordinator password").fill(process.env["STAFF_PASSWORD"] ?? "medgrid2024");
+  await page
+    .getByLabel("Coordinator password")
+    .fill(process.env["STAFF_PASSWORD"] ?? "medgrid2024");
   await page.getByRole("button", { name: "Open coordinator console" }).click();
   await page.goto("/admin?tab=audit");
   await expect(page.getByTestId("audit-table")).toContainText("RECORDS_SHARED");

@@ -64,6 +64,7 @@ shared/types.ts    API types shared by server and app
 src/               React app (Vite, TanStack Router, Tailwind CSS); reads all data through /api
 e2e/               Playwright demo click path
 docs/DEPLOY.md     step-by-step hosting on Render and Cloudflare Tunnel
+docs/ER_DIAGRAM.md entity–relationship diagram of the 18 tables (image: docs/er-diagram.png)
 ```
 
 All hospitals, doctors, prices and capacity bands are **sample data** for demonstration. Prices are labelled as
