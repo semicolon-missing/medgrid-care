@@ -224,13 +224,47 @@ function normalise(s: string) {
     .trim();
 }
 
-const SYSTEM_ALIASES: Record<string, string> = {
-  homoeopathy: "homeopathy",
-  ayush: "ayush",
-  allopathic: "allopathy",
-  modern: "allopathy",
-  ayurvedic: "ayurveda",
+/**
+ * Synonym map: a word the patient types → other words that may appear in the
+ * listing. Plain data, so a clinician or translator can review and extend it.
+ * Covers medical terms, British/American spellings, AYUSH variants and a few
+ * common Hindi words.
+ */
+export const SEARCH_SYNONYMS: Record<string, string[]> = {
+  // Medical terms
+  arthroplasty: ["replacement"],
+  orthopedic: ["orthopaedic"],
+  orthopedics: ["orthopaedic"],
+  heart: ["cardiac", "coronary"],
+  cardiac: ["coronary", "heart"],
+  infertility: ["fertility", "ivf"],
+  eye: ["cataract", "ophthalmology"],
+  vision: ["cataract", "eye"],
+  lens: ["cataract", "iol"],
+  hepatic: ["liver"],
+  hepatology: ["liver"],
+  // Systems of medicine and AYUSH variants
+  allopathic: ["allopathy"],
+  modern: ["allopathy"],
+  ayurvedic: ["ayurveda"],
+  homoeopathy: ["homeopath"],
+  homoeopathic: ["homeopath"],
+  homeopathic: ["homeopath"],
+  naturopathic: ["naturopathy"],
+  yogic: ["yoga"],
+  yog: ["yoga"],
+  hakim: ["hakeem", "unani"],
+  detox: ["panchakarma", "shodhana"],
+  // Common Hindi words
+  ghutna: ["knee"],
+  ghutne: ["knee"],
+  motiyabind: ["cataract"],
+  dil: ["heart", "cardiac"],
+  aankh: ["eye", "cataract"],
 };
+
+/** The word itself plus its synonyms; a listing matches if it contains any of them. */
+const alternatives = (tok: string) => [tok, ...(SEARCH_SYNONYMS[tok] ?? [])];
 
 export function searchTreatments(catalog: Catalog, query: string, system?: string): Treatment[] {
   let list = catalog.treatments;
@@ -239,7 +273,7 @@ export function searchTreatments(catalog: Catalog, query: string, system?: strin
 
   const q = normalise(query);
   if (!q) return [...list].sort((a, b) => a.name.localeCompare(b.name));
-  const tokens = q.split(" ").map((tok) => SYSTEM_ALIASES[tok] ?? tok);
+  const tokens = q.split(" ").map(alternatives);
 
   const scored = list
     .map((t) => {
@@ -251,11 +285,11 @@ export function searchTreatments(catalog: Catalog, query: string, system?: strin
       const hay = normalise(
         [t.name, t.description, systemWords, ...t.keywords, ...programs].join(" "),
       );
-      if (!tokens.every((tok) => hay.includes(tok))) return null;
+      if (!tokens.every((alts) => alts.some((a) => hay.includes(a)))) return null;
       let score = 0;
       if (name === q) score += 100;
       if (name.includes(q)) score += 50;
-      tokens.forEach((tok) => name.includes(tok) && (score += 10));
+      tokens.forEach((alts) => alts.some((a) => name.includes(a)) && (score += 10));
       if (t.keywords.some((k) => normalise(k) === q)) score += 40;
       return { t, score };
     })
