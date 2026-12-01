@@ -7,6 +7,7 @@ import { seed } from "../seed";
 import { getCatalog } from "../catalog";
 import { rankHospitals } from "../engine/scoring";
 import { evaluateInquiry, quoteToBillVariance } from "../engine/rules";
+import { getPredictionModelMetadata, loadRidgeArtifact } from "../src/prediction/predict";
 import type { AuditEntry, Catalog, EnquiryView, Synopsis, Treatment } from "../../shared/types";
 
 /**
@@ -505,6 +506,99 @@ describe("Table 3.2 — MedGrid test cases", () => {
     expect(db.prepare("SELECT COUNT(*) AS n FROM capacity_updates WHERE id = 9999").get()).toEqual({
       n: 0,
     });
+  });
+
+  it("T13 Prediction: running the same estimate input twice gives identical output and logs model version", async () => {
+    const payload = {
+      treatment: "total knee replacement",
+      system: "allopathy",
+      city: "Gurugram",
+      hospital_tier: 1,
+      accreditation: "JCI+NABH",
+      room_type: "semi-private",
+      planned_stay_days: 5,
+      complexity_band: "medium",
+      grade: "standard",
+      records_complete: 1,
+    };
+    const one = await call<{
+      prediction_id: string;
+      estimate_usd: number;
+      band_low_usd: number;
+      band_high_usd: number;
+      estimated_turnaround_hours: number;
+      model_version: string;
+      label: string;
+    }>("/predict/estimate", { body: payload });
+    const two = await call<typeof one.body>("/predict/estimate", { body: payload });
+    expect(one.status).toBe(200);
+    expect(two.status).toBe(200);
+    expect(one.body.label).toBe("Estimate");
+    expect(two.body.estimate_usd).toBe(one.body.estimate_usd);
+    expect(two.body.band_low_usd).toBe(one.body.band_low_usd);
+    expect(two.body.band_high_usd).toBe(one.body.band_high_usd);
+    expect(two.body.estimated_turnaround_hours).toBe(one.body.estimated_turnaround_hours);
+    expect(two.body.model_version).toBe(one.body.model_version);
+  });
+
+  it("T14 Prediction: no forbidden features in model and insurance/income/nationality rejected with 400", async () => {
+    const meta = getPredictionModelMetadata();
+    const art = loadRidgeArtifact();
+    const forbidden = [
+      "insurance",
+      "insurance_status",
+      "ability_to_pay",
+      "income",
+      "nationality",
+      "country",
+      "payment_method",
+    ];
+    for (const f of [...meta.cost_features, ...meta.turnaround_features, ...art.cost.feature_names]) {
+      const low = f.toLowerCase();
+      for (const bad of forbidden) expect(low === bad || low.startsWith(`${bad}=`)).toBe(false);
+    }
+    const rejected = await call("/predict/estimate", {
+      body: {
+        treatment: "CABG",
+        system: "allopathy",
+        city: "Chennai",
+        hospital_tier: 1,
+        accreditation: "JCI+NABH",
+        room_type: "private",
+        planned_stay_days: 9,
+        complexity_band: "medium",
+        grade: "standard",
+        records_complete: 1,
+        insurance: "Global Cover",
+      },
+    });
+    expect(rejected.status).toBe(400);
+  });
+
+  it("T15 Prediction: estimated cost lies inside [band_low_usd, band_high_usd]", async () => {
+    const res = await call<{
+      estimate_usd: number;
+      band_low_usd: number;
+      band_high_usd: number;
+      label: string;
+    }>("/predict/estimate", {
+      body: {
+        treatment: "Panchakarma",
+        system: "ayurveda",
+        city: "Kochi",
+        hospital_tier: 2,
+        accreditation: "NABH",
+        room_type: "private",
+        planned_stay_days: 14,
+        complexity_band: "low",
+        grade: "standard",
+        records_complete: 1,
+      },
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.label).toBe("Estimate");
+    expect(res.body.band_low_usd).toBeLessThanOrEqual(res.body.estimate_usd);
+    expect(res.body.estimate_usd).toBeLessThanOrEqual(res.body.band_high_usd);
   });
 });
 

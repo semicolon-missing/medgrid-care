@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { CheckCircle2, Circle, FileText, MessageSquare, Share2 } from "lucide-react";
 import type { EnquiryView } from "@shared/types";
-import { AssumptionLabel } from "@/components/medgrid/labels";
+import { AssumptionLabel, EstimateChip, HowEstimatedTooltip } from "@/components/medgrid/labels";
 import { RulesTrace } from "@/components/medgrid/RulesTrace";
 import { Card, Notice } from "@/components/medgrid/ui";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -205,7 +205,10 @@ function QuoteLetter({ e }: { e: EnquiryView }) {
         <span className="inline-flex items-center gap-1.5 rounded-full bg-verified px-2.5 py-0.5 text-xs font-semibold text-verified-foreground">
           <CheckCircle2 className="size-3.5" aria-hidden /> Free quote issued · {q.language}
         </span>
-        <AssumptionLabel />
+        <div className="flex flex-wrap items-center gap-1.5">
+          <EstimateChip />
+          <AssumptionLabel />
+        </div>
       </div>
       <div
         dir={q.dir}
@@ -223,6 +226,24 @@ function QuoteLetter({ e }: { e: EnquiryView }) {
           </p>
         ))}
       </div>
+      {q.prediction && (
+        <div
+          className="mt-4 rounded-lg border bg-muted/30 p-3 text-xs space-y-1"
+          data-testid="quote-prediction-box"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold text-foreground">
+              Prediction Engine {q.prediction.label}: {formatUSD(q.prediction.estimate_usd)} (band{" "}
+              {formatUSD(q.prediction.band_low_usd)}–{formatUSD(q.prediction.band_high_usd)})
+            </span>
+            <span className="text-muted-foreground">
+              Turnaround: ~{q.prediction.estimated_turnaround_hours} h
+            </span>
+          </div>
+          <p className="text-muted-foreground">{q.prediction.disclaimer}</p>
+          <HowEstimatedTooltip modelVersion={q.prediction.model_version} />
+        </div>
+      )}
       <p className="mt-4 border-t pt-3 text-[11px] text-muted-foreground">
         Issued {formatDate(q.issuedAt, true)}. Quotes use fixed templates in your language.
         Treatment and hospital names stay in English.

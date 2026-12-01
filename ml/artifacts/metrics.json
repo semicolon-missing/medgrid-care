@@ -1,0 +1,284 @@
+{
+  "model_version": "medgrid-ridge-v1.0.0",
+  "seed": 42,
+  "split_sizes": {
+    "train": 3500,
+    "val": 750,
+    "test": 750
+  },
+  "cost": {
+    "best_lambda": 0.0017782794100389228,
+    "best_alpha_sklearn": 12.447955870272459,
+    "test_metrics": {
+      "Baseline (Treatment Mean)": {
+        "mae": 946.0421,
+        "rmse": 1815.1156,
+        "r2": 0.898525,
+        "mape_pct": 18.3553,
+        "medape_pct": 15.0117
+      },
+      "Linear Regression (OLS)": {
+        "mae": 273.157,
+        "rmse": 499.5861,
+        "r2": 0.992313,
+        "mape_pct": 5.5645,
+        "medape_pct": 4.4687
+      },
+      "Ridge Regression (Eq. 2.2)": {
+        "mae": 274.2704,
+        "rmse": 511.2866,
+        "r2": 0.991948,
+        "mape_pct": 5.5898,
+        "medape_pct": 4.4099
+      },
+      "Lasso": {
+        "mae": 275.6276,
+        "rmse": 513.5636,
+        "r2": 0.991877,
+        "mape_pct": 5.605,
+        "medape_pct": 4.4375
+      },
+      "Random Forest": {
+        "mae": 499.0863,
+        "rmse": 1018.8366,
+        "r2": 0.968029,
+        "mape_pct": 9.772,
+        "medape_pct": 7.4387
+      },
+      "Gradient Boosting": {
+        "mae": 328.2419,
+        "rmse": 685.9115,
+        "r2": 0.985509,
+        "mape_pct": 7.0473,
+        "medape_pct": 4.7506
+      }
+    },
+    "conformal": {
+      "target_coverage": 0.8,
+      "empirical_coverage": 0.7933,
+      "conformal_q": 0.08434161251283889,
+      "avg_band_width": 853.97,
+      "median_band_width": 626.66
+    },
+    "scratch_verification": {
+      "closed_form_max_coef_diff": 1.9824419883462951e-13,
+      "closed_form_intercept_diff": 1.4210854715202004e-14,
+      "gd_max_coef_diff": 2.197777349000063e-09,
+      "gd_intercept_diff": 5.329070518200751e-15,
+      "gd_iterations": 5296,
+      "gd_initial_J": 32.55404094445408,
+      "gd_final_J": 0.003958769841290684
+    }
+  },
+  "turnaround": {
+    "best_lambda": 7.867438076599394e-05,
+    "best_alpha_sklearn": 0.5507206653619576,
+    "test_metrics": {
+      "Baseline (Treatment Mean)": {
+        "mae": 9.5902,
+        "rmse": 11.3401,
+        "r2": 0.025434,
+        "mape_pct": 63.9162,
+        "medape_pct": 48.7938
+      },
+      "Linear Regression (OLS)": {
+        "mae": 2.1859,
+        "rmse": 3.143,
+        "r2": 0.925138,
+        "mape_pct": 14.8997,
+        "medape_pct": 10.4759
+      },
+      "Ridge Regression (Eq. 2.2)": {
+        "mae": 2.186,
+        "rmse": 3.143,
+        "r2": 0.925139,
+        "mape_pct": 14.9012,
+        "medape_pct": 10.4769
+      },
+      "Lasso": {
+        "mae": 2.1722,
+        "rmse": 3.1379,
+        "r2": 0.92538,
+        "mape_pct": 14.8978,
+        "medape_pct": 10.1252
+      },
+      "Random Forest": {
+        "mae": 2.1916,
+        "rmse": 3.1121,
+        "r2": 0.9266,
+        "mape_pct": 14.5873,
+        "medape_pct": 9.5509
+      },
+      "Gradient Boosting": {
+        "mae": 2.1265,
+        "rmse": 3.0343,
+        "r2": 0.930227,
+        "mape_pct": 14.0735,
+        "medape_pct": 9.2563
+      }
+    },
+    "conformal": {
+      "target_coverage": 0.8,
+      "empirical_coverage": 0.7547,
+      "conformal_q": 3.086772770230578,
+      "avg_band_width": 6.17,
+      "median_band_width": 6.17
+    },
+    "scratch_verification": {
+      "closed_form_max_coef_diff": 1.3994583270005023e-11,
+      "closed_form_intercept_diff": 3.552713678800501e-15,
+      "gd_max_coef_diff": 2.45803049442328e-09,
+      "gd_intercept_diff": 1.4210854715202004e-14,
+      "gd_iterations": 5602,
+      "gd_initial_J": 256.1655671285714,
+      "gd_final_J": 5.446288172064763
+    }
+  },
+  "quote_to_bill_variance_eq31": {
+    "mean_v_pct": -0.1644,
+    "median_v_pct": -0.7383,
+    "std_v_pct": 7.3532,
+    "mean_abs_v_pct": 5.5788,
+    "p10_v_pct": -8.3669,
+    "p90_v_pct": 8.7519,
+    "within_agreed_band_pct": 68.27
+  },
+  "fairness_by_group": {
+    "city": [
+      {
+        "group": "Bengaluru",
+        "n": 104,
+        "mae": 266.1267,
+        "rmse": 480.443,
+        "r2": 0.987838,
+        "mape_pct": 5.4315,
+        "medape_pct": 4.3373,
+        "coverage": 0.7788
+      },
+      {
+        "group": "Chennai",
+        "n": 127,
+        "mae": 231.7093,
+        "rmse": 442.7582,
+        "r2": 0.992551,
+        "mape_pct": 5.6459,
+        "medape_pct": 4.7697,
+        "coverage": 0.811
+      },
+      {
+        "group": "Delhi",
+        "n": 130,
+        "mae": 345.5549,
+        "rmse": 653.9466,
+        "r2": 0.986367,
+        "mape_pct": 5.7087,
+        "medape_pct": 4.6397,
+        "coverage": 0.7692
+      },
+      {
+        "group": "Gurugram",
+        "n": 97,
+        "mae": 261.1246,
+        "rmse": 473.1228,
+        "r2": 0.994327,
+        "mape_pct": 5.204,
+        "medape_pct": 3.5752,
+        "coverage": 0.7938
+      },
+      {
+        "group": "Hyderabad",
+        "n": 70,
+        "mae": 204.249,
+        "rmse": 329.0715,
+        "r2": 0.993568,
+        "mape_pct": 4.7499,
+        "medape_pct": 4.1473,
+        "coverage": 0.9
+      },
+      {
+        "group": "Kochi",
+        "n": 60,
+        "mae": 192.798,
+        "rmse": 356.4109,
+        "r2": 0.99294,
+        "mape_pct": 5.7518,
+        "medape_pct": 5.2775,
+        "coverage": 0.75
+      },
+      {
+        "group": "Kolkata",
+        "n": 57,
+        "mae": 219.0913,
+        "rmse": 387.6996,
+        "r2": 0.99571,
+        "mape_pct": 5.1905,
+        "medape_pct": 3.7748,
+        "coverage": 0.807
+      },
+      {
+        "group": "Mumbai",
+        "n": 92,
+        "mae": 413.0559,
+        "rmse": 702.9725,
+        "r2": 0.99238,
+        "mape_pct": 6.2776,
+        "medape_pct": 4.829,
+        "coverage": 0.7609
+      }
+    ],
+    "system_group": [
+      {
+        "group": "AYUSH",
+        "n": 186,
+        "mae": 53.2445,
+        "rmse": 85.6151,
+        "r2": 0.974444,
+        "mape_pct": 5.8043,
+        "medape_pct": 4.7203,
+        "coverage": 0.8118
+      },
+      {
+        "group": "Allopathy",
+        "n": 564,
+        "mae": 347.162,
+        "rmse": 587.5437,
+        "r2": 0.990243,
+        "mape_pct": 5.519,
+        "medape_pct": 4.3657,
+        "coverage": 0.7872
+      }
+    ],
+    "hospital_tier": [
+      {
+        "group": "1",
+        "n": 250,
+        "mae": 356.6883,
+        "rmse": 615.6959,
+        "r2": 0.991663,
+        "mape_pct": 5.5194,
+        "medape_pct": 4.6875,
+        "coverage": 0.776
+      },
+      {
+        "group": "2",
+        "n": 341,
+        "mae": 250.8437,
+        "rmse": 490.2329,
+        "r2": 0.991727,
+        "mape_pct": 5.4151,
+        "medape_pct": 4.3196,
+        "coverage": 0.8152
+      },
+      {
+        "group": "3",
+        "n": 146,
+        "mae": 162.5036,
+        "rmse": 285.4051,
+        "r2": 0.992526,
+        "mape_pct": 5.7701,
+        "medape_pct": 4.7104,
+        "coverage": 0.7877
+      }
+    ]
+  }
+}
