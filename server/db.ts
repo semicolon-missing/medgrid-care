@@ -18,7 +18,7 @@ import fs from "node:fs";
  * MEDGRID_DB sets the file path; ":memory:" is used by the test suite.
  */
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 2;
 
 export const ENTITY_TABLES = [
   "system_config",
@@ -229,9 +229,6 @@ export function createSchema() {
       doctor_decision TEXT NOT NULL DEFAULT 'pending' CHECK (doctor_decision IN ('pending','suitable','declined')),
       final_bill_usd REAL,
       variance_pct REAL,
-      room_type TEXT NOT NULL DEFAULT 'semi-private',
-      complexity_band TEXT NOT NULL DEFAULT 'medium',
-      grade TEXT NOT NULL DEFAULT 'standard',
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -276,42 +273,7 @@ export function createSchema() {
       subject_name TEXT,
       details TEXT NOT NULL
     );
-
-    CREATE TABLE IF NOT EXISTS prediction_log (
-      id TEXT PRIMARY KEY,
-      at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-      model_version TEXT NOT NULL,
-      source TEXT NOT NULL CHECK (source IN ('api','quote')),
-      enquiry_reference TEXT REFERENCES enquiries(reference) ON DELETE SET NULL,
-      treatment TEXT NOT NULL,
-      system TEXT NOT NULL,
-      city TEXT NOT NULL,
-      estimate_usd REAL NOT NULL,
-      band_low_usd REAL NOT NULL,
-      band_high_usd REAL NOT NULL,
-      estimated_turnaround_hours REAL NOT NULL,
-      inputs_json TEXT NOT NULL
-    );
-    CREATE INDEX IF NOT EXISTS idx_prediction_log_at ON prediction_log(at);
   `);
-}
-
-/** Non-destructive migration for existing v2 SQLite files when prediction_log is added. */
-export function migrateSchema() {
-  const v = schemaVersion();
-  if (v === 2) {
-    createSchema();
-    const cols = (db.prepare("PRAGMA table_info(enquiries)").all() as { name: string }[]).map(
-      (c) => c.name,
-    );
-    if (!cols.includes("room_type"))
-      db.exec("ALTER TABLE enquiries ADD COLUMN room_type TEXT NOT NULL DEFAULT 'semi-private';");
-    if (!cols.includes("complexity_band"))
-      db.exec("ALTER TABLE enquiries ADD COLUMN complexity_band TEXT NOT NULL DEFAULT 'medium';");
-    if (!cols.includes("grade"))
-      db.exec("ALTER TABLE enquiries ADD COLUMN grade TEXT NOT NULL DEFAULT 'standard';");
-    setSchemaVersion(SCHEMA_VERSION);
-  }
 }
 
 /** Drop every table (used when the schema version changes, and by the demo reset). */

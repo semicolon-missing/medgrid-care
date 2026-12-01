@@ -1,14 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { FileCheck2, ShieldCheck, ShieldX } from "lucide-react";
 import type { InquiryDecision } from "@shared/types";
-import {
-  AssumptionLabel,
-  EstimateChip,
-  HowEstimatedTooltip,
-  Price,
-} from "@/components/medgrid/labels";
+import { Price } from "@/components/medgrid/labels";
 import { Card, Notice, PageShell, PageTitle, fieldClass } from "@/components/medgrid/ui";
 import { Button } from "@/components/ui/button";
 import { RulesTrace } from "@/components/medgrid/RulesTrace";
@@ -21,7 +15,6 @@ import {
   getProgram,
   getTreatment,
   packagesForTreatment,
-  predictionFacilityParams,
   programsForTreatment,
 } from "@/data";
 import { api, ApiError } from "@/lib/api";
@@ -55,9 +48,6 @@ function QuotePage() {
         ? search.package
         : "",
     arrivalCode: data.meta.arrivalPoints[0]!.code,
-    roomType: "semi-private" as "general" | "semi-private" | "private" | "deluxe",
-    complexityBand: "medium" as "low" | "medium" | "high",
-    grade: "standard" as "standard" | "premium",
     message: "",
   });
   const [records, setRecords] = useState<string[]>([]);
@@ -95,45 +85,6 @@ function QuotePage() {
       ? facilityOfProgram(prog.id)
       : undefined;
 
-  const facilityParams = predictionFacilityParams(selectedProvider);
-  const stayDays = pkg?.stayDays ?? prog?.days ?? treatment?.typicalDays ?? 5;
-  const recordsComplete = treatment
-    ? treatment.requiredRecords.every((r) => records.includes(r))
-      ? 1
-      : 0
-    : 1;
-
-  const estimateQuery = useQuery({
-    queryKey: [
-      "predict-estimate",
-      treatment?.id,
-      facilityParams.city,
-      facilityParams.hospital_tier,
-      facilityParams.accreditation,
-      form.roomType,
-      stayDays,
-      form.complexityBand,
-      form.grade,
-      recordsComplete,
-      form.language,
-    ],
-    enabled: !!treatment,
-    queryFn: () =>
-      api.predictEstimate({
-        treatment: treatment!.id,
-        system: treatment!.system,
-        city: facilityParams.city,
-        hospital_tier: facilityParams.hospital_tier,
-        accreditation: facilityParams.accreditation,
-        room_type: form.roomType,
-        planned_stay_days: stayDays,
-        complexity_band: form.complexityBand,
-        grade: form.grade,
-        records_complete: recordsComplete,
-        patient_language: form.language || "English",
-      }),
-  });
-
   const set = (k: keyof typeof form, v: string) => {
     setForm((f) => ({ ...f, [k]: v, ...(k === "treatmentId" ? { packageId: "" } : {}) }));
     if (k === "treatmentId") setRecords([]);
@@ -151,9 +102,6 @@ function QuotePage() {
       treatmentId: p.treatmentId,
       packageId: p.packageId ?? "",
       arrivalCode: p.arrivalCode,
-      roomType: "semi-private",
-      complexityBand: "medium",
-      grade: "standard",
       message: p.message ?? "",
     });
     setRecords([...t.requiredRecords]);
@@ -358,54 +306,6 @@ function QuotePage() {
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label htmlFor="q-room" className="mb-1 block text-sm font-medium">
-                    Room preference
-                  </label>
-                  <select
-                    id="q-room"
-                    className={fieldClass}
-                    value={form.roomType}
-                    onChange={(e) => set("roomType", e.target.value)}
-                  >
-                    <option value="general">General ward</option>
-                    <option value="semi-private">Semi-private</option>
-                    <option value="private">Private</option>
-                    <option value="deluxe">Deluxe</option>
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="q-complexity" className="mb-1 block text-sm font-medium">
-                    Pre-assessment complexity band
-                  </label>
-                  <select
-                    id="q-complexity"
-                    className={fieldClass}
-                    value={form.complexityBand}
-                    onChange={(e) => set("complexityBand", e.target.value)}
-                  >
-                    <option value="low">Low (routine case)</option>
-                    <option value="medium">Medium (standard)</option>
-                    <option value="high">High (extended care)</option>
-                  </select>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
-                    Coarse administrative band — not a diagnosis.
-                  </p>
-                </div>
-                <div>
-                  <label htmlFor="q-grade" className="mb-1 block text-sm font-medium">
-                    Implant / consumable grade
-                  </label>
-                  <select
-                    id="q-grade"
-                    className={fieldClass}
-                    value={form.grade}
-                    onChange={(e) => set("grade", e.target.value)}
-                  >
-                    <option value="standard">Standard</option>
-                    <option value="premium">Premium</option>
-                  </select>
-                </div>
               </div>
               <div>
                 <label htmlFor="q-message" className="mb-1 block text-sm font-medium">
@@ -508,7 +408,7 @@ function QuotePage() {
           <Card>
             <h2 className="font-display text-lg font-semibold">Your selection</h2>
             {treatment ? (
-              <div className="mt-3 space-y-2.5 text-sm">
+              <div className="mt-3 space-y-2 text-sm">
                 <p className="font-medium">{treatment.name}</p>
                 {selectedProvider ? (
                   <p className="text-muted-foreground">
@@ -517,41 +417,14 @@ function QuotePage() {
                 ) : isAllopathy ? (
                   <p className="text-muted-foreground">Hospital: matched by score on submit</p>
                 ) : null}
-                {(pkg || prog) && (
-                  <div>
-                    <p className="text-xs text-muted-foreground">Listed package price</p>
-                    <Price usd={(pkg ?? prog)!.priceUSD} />
-                  </div>
-                )}
-                {estimateQuery.data && (
-                  <div
-                    className="rounded-lg border bg-muted/30 p-3 space-y-1.5"
-                    data-testid="prediction-preview"
-                  >
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <EstimateChip />
-                      <AssumptionLabel />
-                    </div>
-                    <p className="font-display text-2xl font-semibold tabular-nums">
-                      {formatUSD(estimateQuery.data.estimate_usd)}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      80% conformal band: {formatUSD(estimateQuery.data.band_low_usd)} –{" "}
-                      {formatUSD(estimateQuery.data.band_high_usd)}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Est. quote turnaround: ~{estimateQuery.data.estimated_turnaround_hours} h
-                    </p>
-                    <HowEstimatedTooltip modelVersion={estimateQuery.data.model_version} />
-                  </div>
-                )}
+                {(pkg || prog) && <Price usd={(pkg ?? prog)!.priceUSD} />}
                 <p className="text-muted-foreground">
                   {records.length} of {treatment.requiredRecords.length} records ticked
                 </p>
               </div>
             ) : (
               <p className="mt-2 text-sm text-muted-foreground">
-                Pick a treatment to see the estimated cost and band here.
+                Pick a treatment to see the price here.
               </p>
             )}
           </Card>

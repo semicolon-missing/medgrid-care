@@ -3,7 +3,6 @@ import type {
   Catalog,
   EnquiryView,
   Measures,
-  PredictionEstimate,
   RankedHospital,
   ScoringWeights,
   Synopsis,
@@ -90,23 +89,6 @@ export const api = {
   ranking: (treatmentId: string, arrival: string) =>
     request<{ ranking: RankedHospital[]; weights: ScoringWeights; arrival: string }>(
       `/treatments/${encodeURIComponent(treatmentId)}/ranking?arrival=${encodeURIComponent(arrival)}`,
-    ),
-  predictEstimate: (data: {
-    treatment: string;
-    system: string;
-    city: string;
-    hospital_tier: number;
-    accreditation: string;
-    room_type: string;
-    planned_stay_days: number;
-    complexity_band: string;
-    grade: string;
-    records_complete: number;
-    patient_language?: string | undefined;
-  }) =>
-    post<PredictionEstimate & { prediction_id: string; timestamp: string }>(
-      "/predict/estimate",
-      data,
     ),
 
   createEnquiry: (data: unknown) => post<EnquiryView>("/enquiries", data),

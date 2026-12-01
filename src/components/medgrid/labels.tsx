@@ -1,10 +1,8 @@
-import { useState } from "react";
 import {
   BadgeCheck,
   Clock,
   Database,
   Gauge,
-  HelpCircle,
   Info,
   Leaf,
   ShieldAlert,
@@ -37,62 +35,6 @@ export function AssumptionLabel({ className }: { className?: string }) {
     >
       <Info className="size-3" aria-hidden />
       Assumption
-    </span>
-  );
-}
-
-export function EstimateChip({ className }: { className?: string }) {
-  return (
-    <span
-      data-testid="estimate-label"
-      title="Indicative estimate only, never a final bill"
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full border border-primary/30 bg-secondary px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-secondary-foreground",
-        className,
-      )}
-    >
-      Estimate
-    </span>
-  );
-}
-
-export function HowEstimatedTooltip({
-  modelVersion,
-  className,
-}: {
-  modelVersion?: string | undefined;
-  className?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const explanation =
-    "Computed deterministically by MedGrid's regularised linear regression (Ridge, Eq. 2.2) trained on synthetic historical cases using treatment, city, hospital tier, accreditation, room type, stay length, administrative complexity band, and consumable grade. Cost bands use 80% split conformal calibration. Insurance, ability to pay, income, and nationality are never used. Always an indicative Estimate, never a final bill; AI never diagnoses.";
-  return (
-    <span className={cn("relative inline-flex flex-col items-start", className)}>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        title={explanation}
-        aria-expanded={open}
-        data-testid="how-estimated-toggle"
-        className="inline-flex items-center gap-1 text-xs font-medium text-primary underline decoration-dotted underline-offset-2 hover:text-primary/80"
-      >
-        <HelpCircle className="size-3.5" aria-hidden />
-        How this is estimated
-      </button>
-      {open && (
-        <span
-          role="note"
-          data-testid="how-estimated-popover"
-          className="mt-1.5 block max-w-sm rounded-lg border bg-card p-2.5 text-[11px] leading-relaxed text-muted-foreground shadow-card"
-        >
-          {explanation}
-          {modelVersion ? (
-            <span className="mt-1 block font-mono text-[10px] text-foreground">
-              Model: {modelVersion}
-            </span>
-          ) : null}
-        </span>
-      )}
     </span>
   );
 }
