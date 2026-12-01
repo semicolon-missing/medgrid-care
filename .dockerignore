@@ -4,3 +4,11 @@ server/data
 .git
 test-results
 playwright-report
+# Only the trained model (and its test sample) is needed; skip the Python environment and data.
+ml/*
+!ml/artifacts
+ml/artifacts/*
+!ml/artifacts/ridge_model.json
+!ml/artifacts/test_sample_50.json
+**/__pycache__
+docs

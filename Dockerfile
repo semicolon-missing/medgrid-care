@@ -18,6 +18,8 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY server ./server
 COPY shared ./shared
+# The prediction engine reads its trained model at runtime.
+COPY ml/artifacts/ridge_model.json ./ml/artifacts/ridge_model.json
 COPY tsconfig.json ./
 RUN mkdir -p /app/data && chown -R node:node /app/data
 USER node

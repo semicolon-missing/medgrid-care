@@ -94,7 +94,12 @@ describe("MedGrid Prediction Engine (TypeScript + API)", () => {
       "country",
       "payment_method",
     ];
-    for (const f of [...meta.cost_features, ...meta.turnaround_features, ...art.cost.feature_names, ...art.turnaround.feature_names]) {
+    for (const f of [
+      ...meta.cost_features,
+      ...meta.turnaround_features,
+      ...art.cost.feature_names,
+      ...art.turnaround.feature_names,
+    ]) {
       const lower = f.toLowerCase();
       for (const bad of forbidden) {
         expect(lower === bad || lower.startsWith(`${bad}=`)).toBe(false);

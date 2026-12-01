@@ -553,7 +553,11 @@ describe("Table 3.2 — MedGrid test cases", () => {
       "country",
       "payment_method",
     ];
-    for (const f of [...meta.cost_features, ...meta.turnaround_features, ...art.cost.feature_names]) {
+    for (const f of [
+      ...meta.cost_features,
+      ...meta.turnaround_features,
+      ...art.cost.feature_names,
+    ]) {
       const low = f.toLowerCase();
       for (const bad of forbidden) expect(low === bad || low.startsWith(`${bad}=`)).toBe(false);
     }

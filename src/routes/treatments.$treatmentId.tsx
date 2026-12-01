@@ -407,7 +407,9 @@ function Doctors({ treatmentId }: { treatmentId: string }) {
 }
 
 function AyushEstimate({ program }: { program: AyushProgram }) {
-  const firstPract = program.practitionerIds[0] ? getPractitioner(program.practitionerIds[0]) : undefined;
+  const firstPract = program.practitionerIds[0]
+    ? getPractitioner(program.practitionerIds[0])
+    : undefined;
   const centre = firstPract ? getFacility(firstPract.facilityId) : undefined;
   const facParams = predictionFacilityParams(centre);
   const pred = useQuery({

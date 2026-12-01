@@ -221,7 +221,14 @@ export function assertNoForbiddenFields(body: Record<string, unknown>) {
   const forbiddenSet = new Set<string>(FORBIDDEN_INPUT_KEYS);
   for (const key of Object.keys(body)) {
     const norm = key.trim().toLowerCase();
-    if (forbiddenSet.has(norm) || norm.includes("insurance") || norm.includes("income") || norm.includes("ability_to_pay") || norm.includes("abilitytopay") || norm.includes("nationality")) {
+    if (
+      forbiddenSet.has(norm) ||
+      norm.includes("insurance") ||
+      norm.includes("income") ||
+      norm.includes("ability_to_pay") ||
+      norm.includes("abilitytopay") ||
+      norm.includes("nationality")
+    ) {
       throw new HttpError(
         400,
         `Forbidden field "${key}": insurance status, ability to pay, income, and nationality are never permitted in MedGrid predictions.`,
@@ -355,13 +362,12 @@ export function validateAndNormalizeEstimateInput(raw: unknown): EstimateRequest
     ? rawAcc
     : normalizeAccreditation(rawAcc);
 
-  const rawRoom = typeof body["room_type"] === "string" ? body["room_type"].trim().toLowerCase() : "";
+  const rawRoom =
+    typeof body["room_type"] === "string" ? body["room_type"].trim().toLowerCase() : "";
   if (!(ALLOWED_ROOM_TYPES as readonly string[]).includes(rawRoom)) {
-    throw new HttpError(
-      400,
-      `room_type must be one of: ${ALLOWED_ROOM_TYPES.join(", ")}`,
-      { field: "room_type" },
-    );
+    throw new HttpError(400, `room_type must be one of: ${ALLOWED_ROOM_TYPES.join(", ")}`, {
+      field: "room_type",
+    });
   }
 
   const rawStay = body["planned_stay_days"];
@@ -381,11 +387,9 @@ export function validateAndNormalizeEstimateInput(raw: unknown): EstimateRequest
   const rawComplexity =
     typeof body["complexity_band"] === "string" ? body["complexity_band"].trim().toLowerCase() : "";
   if (!(ALLOWED_COMPLEXITIES as readonly string[]).includes(rawComplexity)) {
-    throw new HttpError(
-      400,
-      `complexity_band must be one of: ${ALLOWED_COMPLEXITIES.join(", ")}`,
-      { field: "complexity_band" },
-    );
+    throw new HttpError(400, `complexity_band must be one of: ${ALLOWED_COMPLEXITIES.join(", ")}`, {
+      field: "complexity_band",
+    });
   }
 
   const gradeInput = body["grade"] ?? body["implant_or_consumable_grade"];

@@ -1,7 +1,15 @@
 import express, { type NextFunction, type Request, type Response } from "express";
 import path from "node:path";
 import fs from "node:fs";
-import { db, createSchema, migrateSchema, schemaVersion, SCHEMA_VERSION, ENTITY_TABLES, DB_PATH } from "./db";
+import {
+  db,
+  createSchema,
+  migrateSchema,
+  schemaVersion,
+  SCHEMA_VERSION,
+  ENTITY_TABLES,
+  DB_PATH,
+} from "./db";
 import { seed } from "./seed";
 import { HttpError } from "./enquiries";
 import discoverRoutes from "./routes/discover";

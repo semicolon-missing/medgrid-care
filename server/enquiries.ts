@@ -345,23 +345,33 @@ function issueQuote(
   const now = nowIso();
 
   // Compute deterministic Prediction Engine estimate (never passes country/nationality/insurance).
-  const pred = predictEstimate({
-    treatment: treatment.id,
-    system: normalizeSystem(treatment.system),
-    city: normalizeCity(facility.city),
-    hospital_tier: inferHospitalTier(facility.accreditation, facility.bedsTotal),
-    accreditation: normalizeAccreditation(facility.accreditation),
-    room_type: String(row["room_type"] ?? "semi-private"),
-    planned_stay_days: match.stayDays,
-    complexity_band: String(row["complexity_band"] ?? "medium"),
-    grade: String(row["grade"] ?? "standard"),
-    records_complete: 1,
-    patient_language: language,
-  });
+  // The estimate is advisory: if the engine is unavailable, the quote is still issued from the
+  // package price and the failure is logged. It must never block a patient's quote.
+  let pred: ReturnType<typeof predictEstimate> | null = null;
+  let predError: string | null = null;
+  try {
+    pred = predictEstimate({
+      treatment: treatment.id,
+      system: normalizeSystem(treatment.system),
+      city: normalizeCity(facility.city),
+      hospital_tier: inferHospitalTier(facility.accreditation, facility.bedsTotal),
+      accreditation: normalizeAccreditation(facility.accreditation),
+      room_type: String(row["room_type"] ?? "semi-private"),
+      planned_stay_days: match.stayDays,
+      complexity_band: String(row["complexity_band"] ?? "medium"),
+      grade: String(row["grade"] ?? "standard"),
+      records_complete: 1,
+      patient_language: language,
+    });
+  } catch (err) {
+    predError = err instanceof Error ? err.message : String(err);
+    console.error("Prediction engine unavailable; quoting from package price:", predError);
+  }
 
-  const amountUSD = usePredictedEstimate ? pred.estimate_usd : match.priceUSD;
-  const band = usePredictedEstimate
-    ? { low: pred.band_low_usd, high: pred.band_high_usd }
+  const usePrediction = usePredictedEstimate && pred !== null;
+  const amountUSD = usePrediction ? pred!.estimate_usd : match.priceUSD;
+  const band = usePrediction
+    ? { low: pred!.band_low_usd, high: pred!.band_high_usd }
     : costBand(match.priceUSD);
 
   const letter = quoteLetter({
@@ -376,36 +386,49 @@ function issueQuote(
     validDays: QUOTE_VALID_DAYS,
   });
 
-  const predId = `PRD-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
-  db.prepare(
-    `INSERT INTO prediction_log
-       (id, at, model_version, source, enquiry_reference, treatment, system, city,
-        estimate_usd, band_low_usd, band_high_usd, estimated_turnaround_hours, inputs_json)
-     VALUES (?, ?, ?, 'quote', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(
-    predId,
-    now,
-    pred.model_version,
-    reference,
-    pred.inputs_normalized.treatment,
-    pred.inputs_normalized.system,
-    pred.inputs_normalized.city,
-    pred.estimate_usd,
-    pred.band_low_usd,
-    pred.band_high_usd,
-    pred.estimated_turnaround_hours,
-    JSON.stringify(pred.inputs_normalized),
-  );
-  logAudit({
-    actor: "prediction-engine",
-    actorRole: "system",
-    action: "PREDICTION_ESTIMATED",
-    entityType: "enquiry",
-    entityId: reference,
-    subjectName: String(row["name"]),
-    details: `Estimate USD ${pred.estimate_usd} (conformal band ${pred.band_low_usd}–${pred.band_high_usd}), turnaround ${pred.estimated_turnaround_hours} h; model_version=${pred.model_version}`,
-    at: now,
-  });
+  if (pred) {
+    const predId = `PRD-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+    db.prepare(
+      `INSERT INTO prediction_log
+         (id, at, model_version, source, enquiry_reference, treatment, system, city,
+          estimate_usd, band_low_usd, band_high_usd, estimated_turnaround_hours, inputs_json)
+       VALUES (?, ?, ?, 'quote', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      predId,
+      now,
+      pred.model_version,
+      reference,
+      pred.inputs_normalized.treatment,
+      pred.inputs_normalized.system,
+      pred.inputs_normalized.city,
+      pred.estimate_usd,
+      pred.band_low_usd,
+      pred.band_high_usd,
+      pred.estimated_turnaround_hours,
+      JSON.stringify(pred.inputs_normalized),
+    );
+    logAudit({
+      actor: "prediction-engine",
+      actorRole: "system",
+      action: "PREDICTION_ESTIMATED",
+      entityType: "enquiry",
+      entityId: reference,
+      subjectName: String(row["name"]),
+      details: `Estimate USD ${pred.estimate_usd} (conformal band ${pred.band_low_usd}–${pred.band_high_usd}), turnaround ${pred.estimated_turnaround_hours} h; model_version=${pred.model_version}`,
+      at: now,
+    });
+  } else {
+    logAudit({
+      actor: "prediction-engine",
+      actorRole: "system",
+      action: "PREDICTION_UNAVAILABLE",
+      entityType: "enquiry",
+      entityId: reference,
+      subjectName: String(row["name"]),
+      details: `Quote issued from the package price; estimate skipped (${predError})`,
+      at: now,
+    });
+  }
 
   const quote: IssuedQuote = {
     language,
@@ -419,17 +442,21 @@ function issueQuote(
     dir: letter.dir,
     lines: letter.lines,
     issuedAt: now,
-    estimateSource: usePredictedEstimate ? "prediction" : "package",
-    prediction: {
-      estimate_usd: pred.estimate_usd,
-      band_low_usd: pred.band_low_usd,
-      band_high_usd: pred.band_high_usd,
-      estimated_turnaround_hours: pred.estimated_turnaround_hours,
-      model_version: pred.model_version,
-      label: pred.label,
-      disclaimer: pred.disclaimer,
-      conformal_target_coverage: pred.conformal_target_coverage,
-    },
+    estimateSource: usePrediction ? "prediction" : "package",
+    ...(pred
+      ? {
+          prediction: {
+            estimate_usd: pred.estimate_usd,
+            band_low_usd: pred.band_low_usd,
+            band_high_usd: pred.band_high_usd,
+            estimated_turnaround_hours: pred.estimated_turnaround_hours,
+            model_version: pred.model_version,
+            label: pred.label,
+            disclaimer: pred.disclaimer,
+            conformal_target_coverage: pred.conformal_target_coverage,
+          },
+        }
+      : {}),
   };
   db.prepare(
     "UPDATE enquiries SET status = 'quote_issued', quote = ?, facility_id = ?, updated_at = ? WHERE reference = ?",
